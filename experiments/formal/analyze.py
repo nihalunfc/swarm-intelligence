@@ -43,7 +43,7 @@ def seeds(label: str) -> list[dict]:
 
 
 def mat(runs: list[dict], policy: str, metric: str) -> np.ndarray:
-    return np.array([[e[metric] for e in r["policies"][policy]] for r in runs], float)
+    return np.array([[e.get(metric, np.nan) for e in r["policies"][policy]] for r in runs], float)
 
 
 def ci(x) -> list[float]:

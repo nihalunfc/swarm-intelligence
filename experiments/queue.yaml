@@ -10,15 +10,10 @@
 # study after training) and post (a shell command after training; $RUN is the trained run's folder).
 #
 # Formal study (docs/formal-study/PREREGISTRATION.md). Wave 1 (run 48236478023): ablations, wildfire
-# residual/hybrid/large-forest, seed top-ups. Wave 2 (below): multi-year grids and the 2020 weather check.
+# residual/hybrid/large-forest, seed top-ups. Wave 2 (run 48236555235): multi-year grids and the 2020 weather check.
+# Wave 3 (below): fleet sensitivity of the wave 2 swarms, no retraining.
 branch: claude/project-thread-2z2z8j
-robustness: []
-experiments:
-  # H1: ERCOT COAST 2018-2024, forecast flat level, tuned rules (10 seeds).
-  - {config: configs/formal/ercot.yaml, label: formal-ercot, seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]}
-  # H4: the same with the oracle flat level (5 seeds).
-  - {config: configs/formal/ercot-oracle.yaml, label: formal-ercot-oracle}
-  # H2: Ontario 2015-2025, 1,217 MW / 4 h fleet (10 seeds).
-  - {config: configs/formal/ontario.yaml, label: formal-ontario, seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]}
-  # H3: the first paper's 2020 run with ERCOT archive load and Open-Meteo weather (10 seeds).
-  - {config: configs/formal/energy-2020-openmeteo.yaml, label: formal-2020-openmeteo, seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]}
+robustness:
+  - {label: formal-ercot, run_id: 48236555235, scenario_set: energy-sensitivity-ercot}
+  - {label: formal-ontario, run_id: 48236555235, scenario_set: energy-sensitivity-ontario}
+experiments: []
