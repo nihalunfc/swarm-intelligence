@@ -1,0 +1,36 @@
+name: Data
+
+# Builds the open multi-year grid datasets (apps/energy/pipeline/open_data.py) and commits them.
+# One short job (a few minutes). Runs when the builder changes, or by hand from the Actions tab.
+on:
+  push:
+    paths: ['apps/energy/pipeline/open_data.py', '.github/workflows/data.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install numpy pandas openpyxl xlrd
+      - name: Build ERCOT COAST 2018-2024 and Ontario 2015-2025 with Open-Meteo weather
+        run: python -m apps.energy.pipeline.open_data ercot_coast ieso_ontario
+      - name: Commit the data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/energy/data/open
+          git diff --cached --quiet && exit 0
+          git commit -m "Data: open multi-year grid datasets from run ${{ github.run_id }}"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done

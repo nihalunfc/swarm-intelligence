@@ -15,12 +15,12 @@ import pandas as pd
 
 COLUMN_MAP = {
     "timestamp": ["Timestamp", "timestamp"],
-    "load_mw": ["ERCOT_COAST_Load_MW", "demand_mw", "COAST"],
-    "ghi": ["NREL_GHI_W_m2", "GHI"],
-    "dni": ["NREL_DNI_W_m2", "DNI"],
-    "dhi": ["NREL_DHI_W_m2", "DHI"],
-    "temp_c": ["NREL_Temperature_C", "Temperature"],
-    "wind_ms": ["NREL_Wind_Speed_m_s", "Wind Speed"],
+    "load_mw": ["load_mw", "ERCOT_COAST_Load_MW", "demand_mw", "COAST"],
+    "ghi": ["ghi", "NREL_GHI_W_m2", "GHI"],
+    "dni": ["dni", "NREL_DNI_W_m2", "DNI"],
+    "dhi": ["dhi", "NREL_DHI_W_m2", "DHI"],
+    "temp_c": ["temp_c", "NREL_Temperature_C", "Temperature"],
+    "wind_ms": ["wind_ms", "NREL_Wind_Speed_m_s", "Wind Speed"],
 }
 REQUIRED = ["timestamp", "load_mw", "ghi", "temp_c", "wind_ms"]
 
