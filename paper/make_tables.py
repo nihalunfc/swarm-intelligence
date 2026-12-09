@@ -356,7 +356,7 @@ SPECS = {
               ("Target choice: spread rule", "robustness-wildfire-targets.md", "spread rule")])),
     "scale-wildfire": (grid, dict(
         caption="Wildfire scale: forest saved (\\%) with launch pads tiling the forest. Each model runs unchanged at "
-                "every size; mean over 3 training seeds.",
+                "every size; mean over 5 training seeds.",
         label="tab:scale-wildfire", metric="forest_saved_pct",
         cols=SIZES,
         rows=[("Nearest-fire rule", "scale-wildfire-imitate-pads.md", "nearest-fire rule"),

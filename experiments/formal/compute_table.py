@@ -45,6 +45,8 @@ def main(run_ids: list[str]) -> None:
     total = 0.0
     for rid in run_ids:
         for j in jobs(rid):
+            if j.get("conclusion") == "skipped":
+                continue
             m = re.match(r"(.+) seed \d+$", j["name"])
             label = m.group(1) if m else j["name"].split(" ")[0]
             b = by[label]

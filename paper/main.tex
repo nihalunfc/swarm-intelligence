@@ -7,6 +7,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{graphicx}
+\usepackage{adjustbox}
 \usepackage{xcolor}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.16}
@@ -35,7 +36,7 @@
 \maketitle
 
 \begin{abstract}
-\todo{abstract: write last, from the final hypothesis table}
+Learned multi-agent controllers are usually compared with other learned methods, or with simple rules that nobody tuned. We ask instead when a learned swarm beats the rule an operator would actually use, and we test the claims of an earlier informal study under a protocol registered before any new run: seven hypotheses, fixed data splits, rules tuned on validation data, no future information, at least five training seeds per method, hierarchical bootstrap intervals and Holm correction. On real hourly load from Texas (ERCOT COAST, tested on 2023--2024) and Ontario (tested on 2024--2025), a parameter-shared value-decomposition swarm of grid batteries flattens load as well as a tuned time-of-day rule (+0.5 points in Texas, $-0.3$ in Ontario) and far better than threshold, proportional and MPC controllers, but it cuts the daily peak by about 100\,MW less than that rule, so neither grid hypothesis holds. The earlier 2020 result replicates once a weather time-stamp error is fixed, and its oracle input had inflated the swarm's lead by 0.65 points. In a wildfire-suppression simulation, a rule-led residual swarm ties the nearest-fire rule (89.4\% against 90.1\% of the forest saved), and a confidence gate chosen on validation keeps the rule's performance from 6 to 1{,}000 drones, where unguarded learned swarms fall to 40\%, but it finds no learned correction worth keeping. A pre-registered test of sensor noise turned out to favour the swarm through a design flaw, which we report together with a fair exploratory comparison. Data, code, per-episode results and the pre-registration are public.
 \end{abstract}
 
 \section{Introduction}
@@ -119,7 +120,7 @@ No ablation significantly lowers the spread cut after Holm correction (H7). Remo
 
 \subsection{Sensitivity to fleet size and battery duration}\label{sec:sensitivity}
 \input{tables/formal-sensitivity}
-\todo{sensitivity paragraph}
+Without retraining, the swarm does not carry over to fleets it was not trained for (Table~\ref{tab:sensitivity}). The tuned time-of-day rule, also unchanged, is ahead on spread in every off-design case, by 0.2 to 0.6 points with half the fleet and by 1.4 to 8.1 points with double the fleet or 2-hour batteries. With 2-hour batteries in Texas the swarm still discharges as if it had four hours, empties early and \emph{raises} the mean daily peak by 55\,MW. Doubling the fleet barely helps the swarm in Ontario (19.8\% to 21.1\%) while the rule rises to 29.2\%, and even the proportional rule and the MPC overtake it. A learned battery swarm therefore has to be retrained, or given its fleet's size and duration as inputs, whenever the fleet changes; a rule needs at most a new validation search.
 
 \section{Wildfire drones}\label{sec:wildfire}
 
@@ -138,7 +139,7 @@ A sensor-fair comparison, not pre-registered, uses the learned swarms that have 
 \input{tables/formal-scale-hybrid}
 \input{tables/formal-scale-large}
 
-\paragraph{Scale and the gate (H6).} H6 \textbf{fails}. Training on a $48\times48$ forest with 24 drones and six ignitions did not produce corrections worth keeping: the best validation checkpoint was the imitation copy of the rule, and validation at 100 and 1{,}000 drones chose an infinite gate margin, so the large-forest hybrid plays the rule at every size (Table~\ref{tab:formal-scale-large}). With the gate off its learned corrections lose about 2 points at 1{,}000 drones (90.9\% against 92.9\%). The 6-drone hybrid's gate also settles on the rule (Table~\ref{tab:formal-scale-hybrid}); with the gate off it falls from 91.6\% at 6 drones to 81.0\% at 1{,}000 while the rule holds 86.4\%. The gate thus does its job, keeping the rule's performance at every size, but in this study it never found a learned correction that generalises across swarm sizes.
+\paragraph{Scale and the gate (H6).} H6 \textbf{fails}. Training on a $48\times48$ forest with 24 drones and six ignitions did not produce corrections worth keeping: the best validation checkpoint was the imitation copy of the rule, and validation at 100 and 1{,}000 drones chose an infinite gate margin, so the large-forest hybrid plays the rule at every size (Table~\ref{tab:formal-scale-large}). With the gate off its learned corrections lose about 2 points at 1{,}000 drones (90.9\% against 92.9\%). The 6-drone hybrid's gate also settles on the rule (Table~\ref{tab:formal-scale-hybrid}); with the gate off it falls from 91.6\% at 6 drones to 81.0\% at 1{,}000 while the rule holds 86.4\%. Without any rule in charge, a swarm trained with 6 drones falls from 89.9\% to 40.0\% at 1{,}000 drones and a 6--24 drone curriculum to 34.7\%, while the rule holds 85.9\% (Figure~\ref{fig:scale}, 5 seeds). The gate thus does its job, keeping the rule's performance at every size, but in this study it never found a learned correction that generalises across swarm sizes.
 
 \begin{figure}[t]
 \centering
@@ -194,7 +195,7 @@ No policy is retrained for these tests. A failed agent takes the domain's null a
 \paragraph{Statistical conclusion validity.} Families, tests, pass rules and seed counts were fixed before the runs, and Holm's method controls the family-wise error rate within each family. Bootstrap intervals with 5 to 10 seeds can be too narrow when seeds are few \citep{agarwal2021rliable}. We therefore report effect sizes with intervals, not only pass or fail. Results that were not pre-registered, such as per-year splits and secondary metrics, are labelled descriptive.
 
 \section{Limitations}
-Section~\ref{sec:threats} discusses validity in detail. In short: the grid fleets are simulated on real load, without prices, network limits or degradation; weather is reanalysis, not forecast; forests are a cellular automaton; and the swarm's own hyperparameters were not tuned, while the rules' settings were. The H5 test was flawed in design, and the sensor-fair comparison that replaces it was not pre-registered. Robustness results for the grid and the wildfire scale figure come from the first version's models. The ablations use only three test months. The hotel results in Appendix~\ref{app:hotel} were not re-examined under this protocol.
+Section~\ref{sec:threats} discusses validity in detail. In short: the grid fleets are simulated on real load, without prices, network limits or degradation; weather is reanalysis, not forecast; forests are a cellular automaton; and the swarm's own hyperparameters were not tuned, while the rules' settings were. The H5 test was flawed in design, and the sensor-fair comparison that replaces it was not pre-registered. The grid robustness table comes from the first version's models, and the wildfire robustness rows for RL from scratch and MAPPO use their three original seeds. The ablations use only three test months. The hotel results in Appendix~\ref{app:hotel} were not re-examined under this protocol.
 
 \section{Conclusion}
 We tested the claims of a first, informal study under a pre-registered protocol, with tuned rules, no oracle inputs, more data, more seeds and corrected statistics. Most of the headline claims did not survive in their original form. A parameter-shared VDN swarm flattens real grid load on two systems and several held-out years about as well as the best tuned rule, and better than threshold, proportional and MPC controllers by wide margins, but it does not beat a tuned time-of-day rule on both pre-registered metrics. In wildfire suppression a rule-led residual swarm ties the nearest-fire rule, and a validated confidence gate keeps that tie from 6 to 1{,}000 drones, but without adding value. The first version's 2020 result itself replicates with aligned weather data. We think the main lesson is about evaluation: a learned swarm should be compared with the best rule an operator would actually tune, on data it has not seen, before any claim that it beats the rule.

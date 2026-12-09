@@ -362,8 +362,9 @@ def _tp(p):
 
 def _table(name: str, caption: str, label: str, cols: str, head: str, rows: list[str], small=True) -> None:
     body = ["\\begin{table}[t]", "\\centering", "\\small" if small else "", f"\\caption{{{caption}}}",
-            f"\\label{{{label}}}", f"\\begin{{tabular}}{{{cols}}}", "\\toprule", head + " \\\\", "\\midrule",
-            *[r + " \\\\" for r in rows], "\\bottomrule", "\\end{tabular}", "\\end{table}", ""]
+            f"\\label{{{label}}}", "\\begin{adjustbox}{max width=\\linewidth}", f"\\begin{{tabular}}{{{cols}}}",
+            "\\toprule", head + " \\\\", "\\midrule", *[r + " \\\\" for r in rows], "\\bottomrule",
+            "\\end{tabular}", "\\end{adjustbox}", "\\end{table}", ""]
     (OUT / "tex").mkdir(parents=True, exist_ok=True)
     (OUT / "tex" / f"{name}.tex").write_text("\n".join(b for b in body if b != ""))
 

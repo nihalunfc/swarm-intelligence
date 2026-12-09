@@ -3,6 +3,7 @@
 \small
 \caption{ERCOT COAST, test 2023--2024: 10 training seeds, 24 monthly test episodes. Spread cut (\%), mean daily peak cut (MW), cut over each month's 50 highest-load hours (MW), and full battery cycles per month. Mean [95\% CI]. Bounds use perfect foresight. Swarm minus best baseline: spread +0.50 [+0.06, +0.96], Holm $p$=0.027; daily peak -95.53 [-152.53, -42.89], Holm $p$=$<$0.001.}
 \label{tab:formal-ercot}
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{lrrrr}
 \toprule
 Policy & Spread cut & Daily peak cut & Top-50 h cut & Cycles \\
@@ -16,4 +17,5 @@ Bound: min peak & 0.1 [-0.0, 0.2] & -- & -- & -- \\
 Bound: flattest & 18.4 [15.8, 21.2] & -- & -- & -- \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}

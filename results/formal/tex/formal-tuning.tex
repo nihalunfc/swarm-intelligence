@@ -3,6 +3,7 @@
 \small
 \caption{Rule settings chosen on the validation split only (grids fixed in the pre-registration) and their validation scores: spread cut (\%) and mean daily peak cut (MW).}
 \label{tab:tuning}
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{llp{3.6cm}rr}
 \toprule
 Grid & Rule & Chosen setting & Spread & Daily peak \\
@@ -21,4 +22,5 @@ ERCOT 2020 & Time-of-day rule (best) & start=14, length=4 & 11.0 & 534 \\
 ERCOT 2020 & MPC, 24\,h & forecast=naive & 6.1 & 137 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}

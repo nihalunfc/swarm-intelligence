@@ -3,6 +3,7 @@
 \small
 \caption{Grid datasets. Load is hourly, start-of-hour, local clock of the operator; weather is ERA5-based reanalysis from Open-Meteo (CC BY 4.0). Missing hours are before interpolation.}
 \label{tab:datasets}
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{p{4.3cm}lrrrp{3.2cm}}
 \toprule
 Dataset & Years & Hours & Missing & Mean / max MW & Sources \\
@@ -12,4 +13,5 @@ Ontario Demand + Toronto weather & 2015--2025 & 96{,}432 & 0 & 15{,}611 / 24{,}8
 ERCOT COAST + NSRDB (first paper) & 2020 & 8{,}784 & 0 & -- & ERCOT; NREL NSRDB (UTC-stamped) \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}

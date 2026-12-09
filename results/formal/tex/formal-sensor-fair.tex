@@ -3,6 +3,7 @@
 \small
 \caption{Exploratory, not pre-registered: learned swarms without rule input against the nearest-fire rule computed from the same noisy observations (6 drones, 50 test fires, same noise draws). Forest saved (\%), mean [95\% CI]; difference in points. Unadjusted $p$.}
 \label{tab:sensor-fair}
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{p{6.2cm}rrrrr}
 \toprule
 Comparison & Seeds & Swarm & Rule & Difference & $p$ \\
@@ -18,4 +19,5 @@ MAPPO - rule from observations, sensor noise 0.1 & 3 & 72.4 [64.0, 81.4] & 73.6 
 MAPPO - rule from observations, sensor noise 0.3 & 3 & 72.3 [65.9, 78.5] & 54.6 [48.0, 61.3] & +17.6 [+10.8, +24.4] & $<$0.001 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}
