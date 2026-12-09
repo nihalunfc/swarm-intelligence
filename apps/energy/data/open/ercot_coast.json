@@ -1,0 +1,11 @@
+{
+ "region": "ercot_coast",
+ "rows": 61368,
+ "first": "2018-01-01 00:00:00",
+ "last": "2024-12-31 23:00:00",
+ "missing_load_hours": 0,
+ "missing_weather_hours": 0,
+ "days_with_gaps": 0,
+ "load_mw_mean": 13038.168670991234,
+ "load_mw_max": 23963.415268
+}
