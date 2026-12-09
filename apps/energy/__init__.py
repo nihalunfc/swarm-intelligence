@@ -7,7 +7,7 @@ from .references import optimum_rows
 # Bounds computed outside the step-by-step loop (perfect foresight), reported next to the rules.
 REFERENCES = [optimum_rows]
 
-KEY_METRICS = ["par_after", "peak_reduction_mw", "std_reduction_pct", "return"]
+KEY_METRICS = ["par_after", "peak_reduction_mw", "std_reduction_pct", "return", "daily_peak_cut_mw"]
 
 __all__ = ["scaled_env_cfg", "BASELINES", "EnergySwarmEnv", "KEY_METRICS", "make_env"]
 
