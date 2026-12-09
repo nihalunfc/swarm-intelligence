@@ -5,7 +5,9 @@
     "seeds": [
       0,
       1,
-      2
+      2,
+      3,
+      4
     ],
     "episodes": 1,
     "metrics": [
@@ -19,34 +21,34 @@
     "policies": {
       "swarm (trained)": {
         "score": [
-          0.9583936798306775,
-          0.9490237520886623,
-          0.970711858908186
+          0.9495864648921758,
+          0.9388239368438445,
+          0.9614741609621987
         ],
         "cost_total": [
-          0.9183010693129635,
-          0.911319333691447,
-          0.9322630187018275
+          0.9097357449274728,
+          0.8978630719558718,
+          0.9219551869163876
         ],
         "carbon_emissions_total": [
-          0.9597977917482879,
-          0.9479413916284593,
-          0.9665340782045199
+          0.9496229301132342,
+          0.9370767884542147,
+          0.9621690717722536
         ],
         "ramping_average": [
-          1.061139144219575,
-          1.0437450013249523,
-          1.0895201553064282
+          1.049026812567685,
+          1.0317892026998885,
+          1.0700967087555475
         ],
         "daily_peak_average": [
-          0.8487528250467115,
-          0.8324205712199647,
-          0.8605301274743886
+          0.8338718047961606,
+          0.8139722939218453,
+          0.8520192758120608
         ],
         "one_minus_load_factor": [
-          0.9330252126419857,
-          0.9254687858648162,
-          0.9403891499152629
+          0.9297746267039558,
+          0.9222376513571918,
+          0.9359707875512966
         ]
       },
       "no battery": {
@@ -149,169 +151,169 @@
     "comparisons": {
       "no battery": {
         "score": {
-          "diff": -0.041606321158361936,
-          "diff_lo": -0.050976248900377,
-          "diff_hi": -0.029288142080853286,
+          "diff": -0.05041353609686343,
+          "diff_lo": -0.06117606414519481,
+          "diff_hi": -0.03852584002684063,
           "p_value": 0.0,
-          "p_value_episodes": 0.25,
-          "n_seeds": 3,
+          "p_value_episodes": 0.0625,
+          "n_seeds": 5,
           "n_episodes": 1
         },
         "cost_total": {
-          "diff": -0.08169893068703642,
-          "diff_lo": -0.08868066630855309,
-          "diff_hi": -0.06773698129817252,
+          "diff": -0.09026425507252711,
+          "diff_lo": -0.10213692804412829,
+          "diff_hi": -0.07804481308361236,
           "p_value": 0.0,
-          "p_value_episodes": 0.25,
-          "n_seeds": 3,
+          "p_value_episodes": 0.0625,
+          "n_seeds": 5,
           "n_episodes": 1
         },
         "carbon_emissions_total": {
-          "diff": -0.04020220825171202,
-          "diff_lo": -0.05205860837154075,
-          "diff_hi": -0.033465921795480136,
+          "diff": -0.050377069886765734,
+          "diff_lo": -0.0629232115457852,
+          "diff_hi": -0.03783092822774627,
           "p_value": 0.0,
-          "p_value_episodes": 0.25,
-          "n_seeds": 3,
+          "p_value_episodes": 0.0625,
+          "n_seeds": 5,
           "n_episodes": 1
         },
         "ramping_average": {
-          "diff": 0.061139139097249696,
-          "diff_lo": 0.04374499620262684,
-          "diff_hi": 0.08952015018410275,
+          "diff": 0.04902680744535948,
+          "diff_lo": 0.031789197577563134,
+          "diff_hi": 0.07009670363322189,
           "p_value": 0.0,
-          "p_value_episodes": 0.25,
-          "n_seeds": 3,
+          "p_value_episodes": 0.0625,
+          "n_seeds": 5,
           "n_episodes": 1
         },
         "daily_peak_average": {
-          "diff": -0.15124717518435402,
-          "diff_lo": -0.16757942901110068,
-          "diff_hi": -0.13946987275667677,
+          "diff": -0.16612819543490467,
+          "diff_lo": -0.18602770630922,
+          "diff_hi": -0.14798072441900467,
           "p_value": 0.0,
-          "p_value_episodes": 0.25,
-          "n_seeds": 3,
+          "p_value_episodes": 0.0625,
+          "n_seeds": 5,
           "n_episodes": 1
         },
         "one_minus_load_factor": {
-          "diff": -0.06697478816992482,
-          "diff_lo": -0.07453121494709436,
-          "diff_hi": -0.05961085089664764,
+          "diff": -0.07022537410795471,
+          "diff_lo": -0.07776234945471876,
+          "diff_hi": -0.06402921326061395,
           "p_value": 0.0,
-          "p_value_episodes": 0.25,
-          "n_seeds": 3,
+          "p_value_episodes": 0.0625,
+          "n_seeds": 5,
           "n_episodes": 1
         }
       },
       "CityLearn BasicRBC": {
         "score": {
-          "diff": -0.16777317166100225,
-          "diff_lo": -0.1771430994030173,
-          "diff_hi": -0.1554549925834936,
+          "diff": -0.17658038659950376,
+          "diff_lo": -0.18734291464783512,
+          "diff_hi": -0.16469269052948093,
           "p_value": 0.0,
-          "p_value_episodes": 0.25,
-          "n_seeds": 3,
+          "p_value_episodes": 0.0625,
+          "n_seeds": 5,
           "n_episodes": 1
         },
         "cost_total": {
-          "diff": -0.18981602602840944,
-          "diff_lo": -0.19679776164992613,
-          "diff_hi": -0.17585407663954555,
+          "diff": -0.19838135041390015,
+          "diff_lo": -0.2102540233855013,
+          "diff_hi": -0.1861619084249854,
           "p_value": 0.0,
-          "p_value_episodes": 0.25,
-          "n_seeds": 3,
+          "p_value_episodes": 0.0625,
+          "n_seeds": 5,
           "n_episodes": 1
         },
         "carbon_emissions_total": {
-          "diff": -0.20995250854528655,
-          "diff_lo": -0.22180890866511527,
-          "diff_hi": -0.20321622208905465,
+          "diff": -0.22012737018034026,
+          "diff_lo": -0.23267351183935975,
+          "diff_hi": -0.20758122852132077,
           "p_value": 0.0,
-          "p_value_episodes": 0.25,
-          "n_seeds": 3,
+          "p_value_episodes": 0.0625,
+          "n_seeds": 5,
           "n_episodes": 1
         },
         "ramping_average": {
-          "diff": -0.1602400587247129,
-          "diff_lo": -0.17763420161933574,
-          "diff_hi": -0.13185904763785983,
+          "diff": -0.1723523903766031,
+          "diff_lo": -0.18959000024439945,
+          "diff_hi": -0.15128249418874068,
           "p_value": 0.0,
-          "p_value_episodes": 0.25,
-          "n_seeds": 3,
+          "p_value_episodes": 0.0625,
+          "n_seeds": 5,
           "n_episodes": 1
         },
         "daily_peak_average": {
-          "diff": -0.2741155921525648,
-          "diff_lo": -0.2904478459793115,
-          "diff_hi": -0.2623382897248876,
+          "diff": -0.2889966124031155,
+          "diff_lo": -0.3088961232774309,
+          "diff_hi": -0.2708491413872155,
           "p_value": 0.0,
-          "p_value_episodes": 0.25,
-          "n_seeds": 3,
+          "p_value_episodes": 0.0625,
+          "n_seeds": 5,
           "n_episodes": 1
         },
         "one_minus_load_factor": {
-          "diff": -0.04686190209390969,
-          "diff_lo": -0.054418328871079225,
-          "diff_hi": -0.0394979648206325,
+          "diff": -0.05011248803193957,
+          "diff_lo": -0.05764946337870362,
+          "diff_hi": -0.04391632718459881,
           "p_value": 0.0,
-          "p_value_episodes": 0.25,
-          "n_seeds": 3,
+          "p_value_episodes": 0.0625,
+          "n_seeds": 5,
           "n_episodes": 1
         }
       },
       "CityLearn OptimizedRBC": {
         "score": {
-          "diff": -0.07571642280619795,
-          "diff_lo": -0.08508635054821301,
-          "diff_hi": -0.0633982437286893,
+          "diff": -0.08452363774469944,
+          "diff_lo": -0.09528616579303081,
+          "diff_hi": -0.07263594167467664,
           "p_value": 0.0,
-          "p_value_episodes": 0.25,
-          "n_seeds": 3,
+          "p_value_episodes": 0.0625,
+          "n_seeds": 5,
           "n_episodes": 1
         },
         "cost_total": {
-          "diff": -0.11615670733506427,
-          "diff_lo": -0.12313844295658094,
-          "diff_hi": -0.10219475794620037,
+          "diff": -0.12472203172055496,
+          "diff_lo": -0.13659470469215612,
+          "diff_hi": -0.1125025897316402,
           "p_value": 0.0,
-          "p_value_episodes": 0.25,
-          "n_seeds": 3,
+          "p_value_episodes": 0.0625,
+          "n_seeds": 5,
           "n_episodes": 1
         },
         "carbon_emissions_total": {
-          "diff": -0.10351149514096532,
-          "diff_lo": -0.11536789526079405,
-          "diff_hi": -0.09677520868473344,
+          "diff": -0.11368635677601904,
+          "diff_lo": -0.1262324984350385,
+          "diff_hi": -0.10114021511699958,
           "p_value": 0.0,
-          "p_value_episodes": 0.25,
-          "n_seeds": 3,
+          "p_value_episodes": 0.0625,
+          "n_seeds": 5,
           "n_episodes": 1
         },
         "ramping_average": {
-          "diff": 0.018329943084110994,
-          "diff_lo": 0.000935800189488134,
-          "diff_hi": 0.04671095417096405,
-          "p_value": 0.0,
-          "p_value_episodes": 0.25,
-          "n_seeds": 3,
+          "diff": 0.006217611432220771,
+          "diff_lo": -0.011019998435575573,
+          "diff_hi": 0.027287507620083185,
+          "p_value": 0.578,
+          "p_value_episodes": 0.6875,
+          "n_seeds": 5,
           "n_episodes": 1
         },
         "daily_peak_average": {
-          "diff": -0.0990814504961854,
-          "diff_lo": -0.11541370432293208,
-          "diff_hi": -0.08730414806850817,
+          "diff": -0.11396247074673607,
+          "diff_lo": -0.1338619816210514,
+          "diff_hi": -0.09581499973083607,
           "p_value": 0.0,
-          "p_value_episodes": 0.25,
-          "n_seeds": 3,
+          "p_value_episodes": 0.0625,
+          "n_seeds": 5,
           "n_episodes": 1
         },
         "one_minus_load_factor": {
-          "diff": -0.03329207496923955,
-          "diff_lo": -0.04084850174640908,
-          "diff_hi": -0.02592813769596236,
+          "diff": -0.03654266090726943,
+          "diff_lo": -0.04407963625403348,
+          "diff_hi": -0.03034650005992867,
           "p_value": 0.0,
-          "p_value_episodes": 0.25,
-          "n_seeds": 3,
+          "p_value_episodes": 0.0625,
+          "n_seeds": 5,
           "n_episodes": 1
         }
       }

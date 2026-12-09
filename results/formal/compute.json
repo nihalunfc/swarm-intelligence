@@ -1,0 +1,191 @@
+{
+ "runs": [
+  "48234813826",
+  "48236478023",
+  "48236555235",
+  "48284720305"
+ ],
+ "total_job_minutes": 2093.2666666666664,
+ "by_label": {
+  "build": {
+   "jobs": 1,
+   "job_minutes": 7.7,
+   "failed": 0,
+   "train_minutes_per_seed": null
+  },
+  "plan": {
+   "jobs": 3,
+   "job_minutes": 0.41666666666666663,
+   "failed": 0,
+   "train_minutes_per_seed": null
+  },
+  "formal-2020": {
+   "jobs": 5,
+   "job_minutes": 8.216666666666667,
+   "failed": 0,
+   "train_minutes_per_seed": 0.9073333333333333
+  },
+  "formal-2020-independent": {
+   "jobs": 5,
+   "job_minutes": 9.1,
+   "failed": 0,
+   "train_minutes_per_seed": 1.094
+  },
+  "formal-2020-no-weather": {
+   "jobs": 5,
+   "job_minutes": 8.616666666666667,
+   "failed": 0,
+   "train_minutes_per_seed": 0.989
+  },
+  "formal-2020-agent-id": {
+   "jobs": 5,
+   "job_minutes": 9.883333333333335,
+   "failed": 0,
+   "train_minutes_per_seed": 1.2196666666666665
+  },
+  "formal-2020-no-calendar": {
+   "jobs": 5,
+   "job_minutes": 8.116666666666667,
+   "failed": 0,
+   "train_minutes_per_seed": 0.9403333333333334
+  },
+  "formal-2020-no-swarm-soc": {
+   "jobs": 5,
+   "job_minutes": 8.466666666666669,
+   "failed": 0,
+   "train_minutes_per_seed": 1.0303333333333335
+  },
+  "formal-2020-small-net": {
+   "jobs": 5,
+   "job_minutes": 5.783333333333333,
+   "failed": 0,
+   "train_minutes_per_seed": 0.42766666666666675
+  },
+  "formal-2020-large-net": {
+   "jobs": 5,
+   "job_minutes": 16.716666666666665,
+   "failed": 0,
+   "train_minutes_per_seed": 2.6023333333333336
+  },
+  "formal-2020-own-reward": {
+   "jobs": 5,
+   "job_minutes": 8.683333333333334,
+   "failed": 0,
+   "train_minutes_per_seed": 1.0246666666666666
+  },
+  "formal-wildfire-residual": {
+   "jobs": 5,
+   "job_minutes": 158.3,
+   "failed": 0,
+   "train_minutes_per_seed": 30.952999999999996
+  },
+  "formal-wildfire-hybrid": {
+   "jobs": 5,
+   "job_minutes": 178.6,
+   "failed": 0,
+   "train_minutes_per_seed": 26.66533333333333
+  },
+  "formal-wildfire-large": {
+   "jobs": 5,
+   "job_minutes": 729.5500000000001,
+   "failed": 0,
+   "train_minutes_per_seed": 91.41033333333333
+  },
+  "wildfire": {
+   "jobs": 2,
+   "job_minutes": 41.03333333333333,
+   "failed": 0,
+   "train_minutes_per_seed": 30.829000000000004
+  },
+  "wildfire-mappo": {
+   "jobs": 2,
+   "job_minutes": 23.583333333333332,
+   "failed": 0,
+   "train_minutes_per_seed": 12.576333333333334
+  },
+  "wildfire-targets": {
+   "jobs": 2,
+   "job_minutes": 73.31666666666666,
+   "failed": 0,
+   "train_minutes_per_seed": 38.056333333333335
+  },
+  "wildfire-imitate-messages": {
+   "jobs": 2,
+   "job_minutes": 89.05,
+   "failed": 0,
+   "train_minutes_per_seed": 56.522
+  },
+  "wildfire-imitate-qmix": {
+   "jobs": 2,
+   "job_minutes": 73.46666666666667,
+   "failed": 0,
+   "train_minutes_per_seed": 51.08933333333333
+  },
+  "wildfire-scale": {
+   "jobs": 2,
+   "job_minutes": 163.58333333333331,
+   "failed": 0,
+   "train_minutes_per_seed": 79.84633333333335
+  },
+  "wildfire-imitate-pads": {
+   "jobs": 2,
+   "job_minutes": 70.35,
+   "failed": 0,
+   "train_minutes_per_seed": 37.82233333333333
+  },
+  "citylearn": {
+   "jobs": 2,
+   "job_minutes": 143.66666666666666,
+   "failed": 0,
+   "train_minutes_per_seed": 69.86566666666667
+  },
+  "vmas-navigation": {
+   "jobs": 2,
+   "job_minutes": 33.6,
+   "failed": 0,
+   "train_minutes_per_seed": 16.507
+  },
+  "vmas-navigation-mappo": {
+   "jobs": 2,
+   "job_minutes": 35.400000000000006,
+   "failed": 0,
+   "train_minutes_per_seed": 17.253333333333334
+  },
+  "robustness": {
+   "jobs": 3,
+   "job_minutes": 22.03333333333333,
+   "failed": 0,
+   "train_minutes_per_seed": null
+  },
+  "collect": {
+   "jobs": 3,
+   "job_minutes": 1.35,
+   "failed": 0,
+   "train_minutes_per_seed": null
+  },
+  "formal-ercot": {
+   "jobs": 10,
+   "job_minutes": 54.916666666666664,
+   "failed": 0,
+   "train_minutes_per_seed": 4.715833333333333
+  },
+  "formal-ontario": {
+   "jobs": 10,
+   "job_minutes": 62.8,
+   "failed": 0,
+   "train_minutes_per_seed": 5.5575
+  },
+  "formal-ercot-oracle": {
+   "jobs": 5,
+   "job_minutes": 29.78333333333333,
+   "failed": 0,
+   "train_minutes_per_seed": 5.188666666666666
+  },
+  "formal-2020-openmeteo": {
+   "jobs": 10,
+   "job_minutes": 17.183333333333334,
+   "failed": 0,
+   "train_minutes_per_seed": 0.993
+  }
+ }
+}

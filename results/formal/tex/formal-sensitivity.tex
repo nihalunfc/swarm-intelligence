@@ -1,0 +1,46 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Sensitivity of the trained grid swarms to fleet size and battery duration, without retraining; rules keep their tuned settings. Means over seeds and test months.}
+\label{tab:sensitivity}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llp{3.2cm}rr}
+\toprule
+Grid & Fleet & Policy & Spread cut & Daily peak cut \\
+\midrule
+ERCOT & as trained (1 GW / 4 h) & Swarm (VDN, trained) & 14.2 & 293 \\
+ERCOT & as trained (1 GW / 4 h) & Time-of-day rule & 13.7 & 388 \\
+ERCOT & as trained (1 GW / 4 h) & Proportional rule & 10.7 & 89 \\
+ERCOT & as trained (1 GW / 4 h) & MPC, 24\,h & 8.2 & 78 \\
+ERCOT & half fleet (0.5 GW / 4 h) & Swarm (VDN, trained) & 7.7 & 56 \\
+ERCOT & half fleet (0.5 GW / 4 h) & Time-of-day rule & 7.9 & 240 \\
+ERCOT & half fleet (0.5 GW / 4 h) & Proportional rule & 5.6 & 36 \\
+ERCOT & half fleet (0.5 GW / 4 h) & MPC, 24\,h & 4.0 & 40 \\
+ERCOT & double fleet (2 GW / 4 h) & Swarm (VDN, trained) & 15.3 & 216 \\
+ERCOT & double fleet (2 GW / 4 h) & Time-of-day rule & 17.2 & 447 \\
+ERCOT & double fleet (2 GW / 4 h) & Proportional rule & 17.1 & 251 \\
+ERCOT & double fleet (2 GW / 4 h) & MPC, 24\,h & 15.7 & 174 \\
+ERCOT & 2-hour batteries (1 GW / 2 h) & Swarm (VDN, trained) & 6.4 & -55 \\
+ERCOT & 2-hour batteries (1 GW / 2 h) & Time-of-day rule & 7.8 & 239 \\
+ERCOT & 2-hour batteries (1 GW / 2 h) & Proportional rule & 4.8 & 27 \\
+ERCOT & 2-hour batteries (1 GW / 2 h) & MPC, 24\,h & 3.5 & 18 \\
+Ontario & as trained (1.2 GW / 4 h) & Swarm (VDN, trained) & 19.8 & 486 \\
+Ontario & as trained (1.2 GW / 4 h) & Time-of-day rule & 20.1 & 608 \\
+Ontario & as trained (1.2 GW / 4 h) & Proportional rule & 15.1 & 188 \\
+Ontario & as trained (1.2 GW / 4 h) & MPC, 24\,h & 13.2 & 127 \\
+Ontario & half fleet (0.6 GW / 4 h) & Swarm (VDN, trained) & 10.4 & 187 \\
+Ontario & half fleet (0.6 GW / 4 h) & Time-of-day rule & 11.0 & 383 \\
+Ontario & half fleet (0.6 GW / 4 h) & Proportional rule & 8.2 & 76 \\
+Ontario & half fleet (0.6 GW / 4 h) & MPC, 24\,h & 6.9 & 51 \\
+Ontario & double fleet (2.4 GW / 4 h) & Swarm (VDN, trained) & 21.1 & 410 \\
+Ontario & double fleet (2.4 GW / 4 h) & Time-of-day rule & 29.2 & 668 \\
+Ontario & double fleet (2.4 GW / 4 h) & Proportional rule & 21.4 & 420 \\
+Ontario & double fleet (2.4 GW / 4 h) & MPC, 24\,h & 22.6 & 340 \\
+Ontario & 2-hour batteries (1.2 GW / 2 h) & Swarm (VDN, trained) & 9.1 & 83 \\
+Ontario & 2-hour batteries (1.2 GW / 2 h) & Time-of-day rule & 11.1 & 381 \\
+Ontario & 2-hour batteries (1.2 GW / 2 h) & Proportional rule & 7.5 & 68 \\
+Ontario & 2-hour batteries (1.2 GW / 2 h) & MPC, 24\,h & 5.6 & 47 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

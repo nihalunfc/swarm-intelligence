@@ -7,6 +7,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{graphicx}
+\usepackage{adjustbox}
 \usepackage{xcolor}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.16}
@@ -15,8 +16,8 @@
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 
 % Drafting marks. Set \drafttrue to \draftfalse before submission: every \todo then
-% becomes a build error, so nothing unfinished reaches arXiv.
-\newif\ifdraft \drafttrue
+% becomes a build error, so nothing unfinished reaches Zenodo or arXiv.
+\newif\ifdraft \draftfalse
 \ifdraft
   \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 \else
@@ -24,107 +25,121 @@
 \fi
 
 \newcommand{\repo}{\url{https://github.com/nihalunfc/swarm-intelligence}}
+\newcommand{\prereg}{\href{https://github.com/nihalunfc/swarm-intelligence/blob/main/docs/formal-study/PREREGISTRATION.md}{\texttt{PREREGISTRATION.md}}}
 
 \title{When Does a Learned Swarm Beat the Rule?\\
-\large An Honest Multi-Domain Study of Parameter-Shared and Residual Multi-Agent Reinforcement Learning}
+\large A Pre-Registered Study of Multi-Agent Reinforcement Learning\\ for Grid Batteries and Wildfire Drones}
 \author{Nihal}
-\date{November 2026}
+\date{December 2026 \quad (version 2)}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Multi-agent reinforcement learning (MARL) is usually compared with other learned methods, which leaves open whether it beats the hand-written rules that operators already use. We run one parameter-shared, value-decomposed swarm engine, without per-domain algorithm changes, on four problems: grid-battery peak shaving on real ERCOT load, drone wildfire suppression, hotel housekeeping and hotel peak-hour energy, plus the CityLearn and VMAS benchmarks. Every method is trained with multiple seeds and compared on held-out test episodes with the strongest simple rule we could write, MAPPO, and, where tractable, a perfect-foresight bound, using paired hierarchical-bootstrap tests. Learned swarms beat the rules only where the rules are structurally limited. On grid batteries the swarm reduces load spread by 10.8\% [10.6, 11.0] against 9.1\% for the best rule and 6.8\% for a forecast-driven MPC, and on CityLearn it scores 0.96 against 1.03 for the reference rule controller. Where a simple rule is already near the bound, nothing learned beats it. A residual swarm, which starts as an exact copy of the rule and learns when to override it, ties the rule in housekeeping and wildfire ($-0.3$ points, $p=0.81$) and is never significantly worse. A hand-written coordination rule outperforms every learned drone swarm, and learned drone swarms lose ground as the swarm grows beyond its training size, while the rule does not. We release the engine, configurations, per-seed episodes and the scripts that generate every table.
+Learned multi-agent controllers are usually compared with other learned methods, or with simple rules that nobody tuned. We ask instead when a learned swarm beats the rule an operator would actually use, and we test the claims of an earlier informal study under a protocol registered before any new run: seven hypotheses, fixed data splits, rules tuned on validation data, no future information, five or ten training seeds for every pre-registered result, hierarchical bootstrap intervals and Holm correction. On real hourly load from Texas (ERCOT COAST, tested on 2023--2024) and Ontario (tested on 2024--2025), a parameter-shared value-decomposition swarm of grid batteries flattens load as well as a tuned time-of-day rule (+0.5 points in Texas, $-0.3$ in Ontario) and far better than threshold, proportional and MPC controllers, but it cuts the mean daily peak by 96\,MW (Texas) and 123\,MW (Ontario) less than that rule, so neither grid hypothesis holds. The earlier 2020 result is unchanged when a weather time-stamp error is fixed ($+0.16$ points), but the oracle input it used raised the swarm's spread cut on the Texas test years by 0.65 points, about as much as its lead over the rule. In a wildfire-suppression simulation, a rule-led residual swarm ties the nearest-fire rule (89.4\% against 90.1\% of the forest saved), and a confidence gate chosen on validation keeps a rule-led hybrid at the rule's level from 6 to 1{,}000 drones, where unguarded learned swarms fall to 35--40\%, but only by reducing to the rule: it finds no learned correction worth keeping. A pre-registered test of sensor noise turned out to favour the swarm through a design flaw, which we report together with a fair exploratory comparison. Data, code, per-episode results and the pre-registration are public.
 \end{abstract}
 
 \section{Introduction}
 
-Many operational problems are decentralised. Each battery, drone or staff member sees only its surroundings and must act without a central planner. MARL promises controllers that coordinate such agents, and parameter sharing lets one small network drive any number of them \citep{christianos2021selective}. In deployed settings, however, the alternative to MARL is rarely another MARL method. It is a simple rule that an operator wrote, such as ``discharge in proportion to load'' or ``fly to the nearest fire''. Benchmarks such as CityLearn \citep{vazquez2020citylearn} and recent multi-KPI studies \citep{khouja2026citylearnmarl} mostly compare learned methods with each other, which leaves the practical question open.
+Many operational problems are decentralised. Each battery, drone or crew sees only its surroundings and must act without a central planner. Multi-agent reinforcement learning (MARL) promises controllers that coordinate such agents, and parameter sharing lets one small network drive any number of them \citep{christianos2021selective,huttenrauch2019swarm}. In deployed settings, however, the alternative to MARL is rarely another MARL method. It is a simple rule that an operator wrote, such as ``discharge in the evening'' or ``fly to the nearest fire''. Benchmarks such as CityLearn \citep{vazquez2020citylearn} and recent multi-KPI studies \citep{khouja2026citylearnmarl} mostly compare learned methods with each other, and many applied papers compare a learned controller only with no control or with an untuned heuristic \citep{ni2026pvpeakshaving,chandra2026uavwildfire}. The practical question stays open: \emph{when does a learned swarm beat the rule an operator would actually use?}
 
-We ask \emph{when a learned swarm beats the rule}. To answer it we fix the learner and vary the domain. One engine runs every domain through the same environment interface with the same shared-weight agent and value decomposition \citep{sunehag2018vdn}. Each domain is evaluated against its best simple rule, a standard MARL baseline (MAPPO, \citealp{yu2022mappo}) and, where we can compute one, a perfect-foresight bound. Every result is a mean over independently trained seeds on held-out test episodes, with paired confidence intervals \citep{henderson2018matters,agarwal2021rliable}. We report results where learning loses as fully as those where it wins.
+The first version of this report (November 2026, same repository) answered that question on one year of one grid zone and on synthetic forests. Here we test its claims formally. We fixed the hypotheses, data splits, baselines, metrics, seed counts and statistical tests in a pre-registration committed before any new experiment \citep{nosek2018prereg}. Every rule is tuned on validation data, so learned swarms face the strongest version of each rule we could write. Grid results use seven years of real Texas load and eleven years of real Ontario load, with the test years run once. No controller sees future information. In the wildfire domain, rules read the same noisy sensors as the swarm. All hypotheses are reported, including those that failed.
 
 \paragraph{Contributions.}
 \begin{enumerate}
-  \item An evaluation across four application domains and two community benchmarks, with rule, MAPPO and optimum references, held-out test splits and seed-level statistics (Sections~\ref{sec:protocol}--\ref{sec:results}).
-  \item Evidence that a learned swarm wins when the rule's structure cannot express the good policy (keeping battery charge for the exact peak hour), and does not win when the rule is near the bound (Section~\ref{sec:results}).
-  \item A residual swarm that starts as an exact copy of the rule \citep{silver2018residual,johannink2019residual}. It is never significantly worse than the rule, but in our domains it never beats it either (Section~\ref{sec:results}).
-  \item Robustness and scale studies: graceful degradation under agent failure, a sensitivity of value-based swarms to sensor noise that MAPPO does not share, and a failure of learned drone swarms to scale beyond their training size (Section~\ref{sec:robust}).
+  \item A pre-registered, multi-domain test of learned swarms against validation-tuned rules, MPC and perfect-foresight bounds, with seed-level statistics and Holm correction within each family of tests (Section~\ref{sec:design}).
+  \item Grid evidence on two real systems (ERCOT COAST 2018--2024 and Ontario 2015--2025) without oracle information (Section~\ref{sec:grid}).
+  \item A fair-sensor comparison in wildfire suppression, and a rule-led swarm whose learned corrections pass through a confidence gate validated at the deployment size (Section~\ref{sec:wildfire}).
+  \item Ablations, sensitivity to fleet size and battery duration, a threats-to-validity analysis, and a reproducibility package with pinned environments, data checksums and one command per table (Sections~\ref{sec:ablations}--\ref{sec:threats}).
 \end{enumerate}
 
-\section{Related work}
+\section{Related work}\label{sec:related}
 
-\paragraph{Cooperative MARL.} Value decomposition sums per-agent values into a team value (VDN, \citealp{sunehag2018vdn}) or mixes them monotonically (QMIX, \citealp{rashid2018qmix}). MAPPO shows that PPO with a centralised critic is a strong baseline \citep{yu2022mappo}. Parameter sharing makes the network size independent of the number of agents \citep{christianos2021selective}. We use VDN with shared weights by default and report QMIX, independent learners and MAPPO as variants.
+\paragraph{Cooperative MARL.} Value decomposition sums per-agent values into a team value (VDN, \citealp{sunehag2018vdn}) or mixes them monotonically (QMIX, \citealp{rashid2018qmix}). MAPPO shows that PPO with a centralised critic is a strong baseline \citep{yu2022mappo}. Parameter sharing makes the network size independent of the number of agents \citep{christianos2021selective}, and mean-field style inputs let swarm policies run at sizes not seen in training \citep{huttenrauch2019swarm}. Recent work targets that zero-shot scaling directly, with hypernetwork-generated heterogeneous layers \citep{guo2024shppo} or equivariant graph networks \citep{wang2025lego}. We test whether a simple shared network scales on its own and, where it does not, keep the rule in charge.
 
-\paragraph{Residual and rule-guided learning.} Residual policy learning adds a learned correction to a fixed controller \citep{silver2018residual,johannink2019residual}. Recent work applies residual learning to safety-critical multi-agent decisions \citep{residualsafe2025}. Deep Q-learning from demonstrations pre-trains a Q-network on expert moves with a large-margin loss \citep{hester2018dqfd}. We use the domain's rule both as the residual base and as the demonstrator.
+\paragraph{Evaluation practice.} Single-seed RL results are often not reproducible \citep{henderson2018matters}. \citet{agarwal2021rliable} recommend interval estimates over seeds, and \citet{papoudakis2021benchmarking} and \citet{gorsane2022protocol} propose standard protocols for cooperative MARL. Reproducibility checklists \citep{pineau2021reproducibility} and pre-registration \citep{nosek2018prereg} are common in other sciences but rare in RL. We combine them: hierarchical bootstrap intervals over training seeds and shared test episodes, Holm's step-down correction \citep{holm1979} within pre-registered families, and a public record of every deviation.
 
-\paragraph{Energy.} CityLearn standardises multi-agent demand response \citep{vazquez2020citylearn}. \citet{khouja2026citylearnmarl} benchmark six MARL variants on it with seeds, bootstrap intervals and robustness to agent removal, but without rule or optimum baselines. MPC-based RL has been applied to multi-agent battery storage \citep{mpcrlbattery2021}. We add rule, MPC and perfect-foresight references, and we report CityLearn against its own rule-based controllers.
+\paragraph{Rule-guided and safe RL.} Residual policy learning adds a learned correction to a fixed controller \citep{silver2018residual,johannink2019residual}, and recent work applies it to safety-critical multi-agent decisions \citep{residualsafe2025}. Deep Q-learning from demonstrations pre-trains on expert moves with a large-margin loss \citep{hester2018dqfd}. Shielding blocks unsafe actions of a learned policy at run time \citep{alshiekh2018shielding}. Our confidence gate is a soft version of this idea: a learned override is used only when the network is confident by a margin chosen on validation data, and an infinite margin recovers the rule.
 
-\paragraph{Wildfire.} HIVEX includes multi-agent wildfire resource-management and aerial-suppression tasks \citep{siedler2025hivex}, and cellular-automaton models are used for autonomous wildfire response \citep{warpca2024}. Our forest is a stochastic cellular automaton with wind, burn-out and refill pads. We test it from 6 to 1{,}000 drones.
+\paragraph{Energy.} RL for demand response has been reviewed by \citet{vazquezcanteli2019review}. CityLearn standardises multi-agent demand response \citep{vazquez2020citylearn}, and \citet{khouja2026citylearnmarl} benchmark six MARL variants on it with seeds and bootstrap intervals, but without rule or optimum baselines. MPC-based RL has been applied to multi-agent battery storage \citep{mpcrlbattery2021}, and MADDPG to cooperative peak shaving of photovoltaic clusters \citep{ni2026pvpeakshaving}. We add validation-tuned rules, an MPC with a learned forecast, and perfect-foresight bounds, on two real grids.
 
-\paragraph{Hotel operations.} We found no MARL work on hotel housekeeping, peak-hour energy or shift exchange. The nearest work is general multi-agent scheduling with RL \citep{flexsched2022}. We provide mixed-integer optima or lower bounds as references.
+\paragraph{Wildfire.} Distributed deep RL has been used to fight simulated forest fires with aerial robots \citep{haksar2018forestfires} and to survey them \citep{julian2019wildfire}, and recent work tracks fire fronts with UAV swarms \citep{diazvilor2024wildfiretracking,chandra2026uavwildfire}. HIVEX includes multi-agent wildfire tasks \citep{siedler2025hivex}, and cellular-automaton models are used for autonomous wildfire response \citep{warpca2024}. Most of these compare against no control, random placement or ablations of the learned method. We compare against the nearest-fire rule, with equal sensing, from 6 to 1{,}000 drones.
 
 \section{Method}
 
 \subsection{Swarm environment interface}
-Each domain implements one interface: \texttt{reset}, \texttt{step}, \texttt{action\_mask} and \texttt{episode\_metrics}. At each step agent $i$ receives a local observation $o_i$ and a mask of legal actions. The environment returns a team reward $r$, optionally with small per-agent shaping terms.
+Each domain implements one interface: \texttt{reset}, \texttt{step}, \texttt{action\_mask} and \texttt{episode\_metrics}. At each step agent $i$ receives a local observation $o_i$ and a mask of legal actions. The environment returns a team reward $r$ and, optionally, per-agent rewards.
 
 \subsection{Shared-weight agent with value decomposition}
-All agents use one network $Q_\theta(o_i, a)$, optionally with a one-hot agent id. The actions of all agents in all parallel environment copies are chosen in one batched forward pass. The team value is $Q_{\text{tot}} = \sum_i Q_\theta(o_i, a_i)$ (VDN). It is trained with $n$-step double-Q targets \citep{vanhasselt2016double}, a soft-updated target network and action masks. Independent Q-learning and a QMIX mixer are configuration switches. MAPPO uses a shared actor and a pooled centralised critic.
+All agents use one network $Q_\theta(o_i, a)$, optionally with a one-hot agent id. The actions of all agents in all parallel environment copies are chosen in one batched forward pass. The team value is $Q_{\text{tot}} = \sum_i Q_\theta(o_i, a_i)$ (VDN). It is trained with $n$-step double-Q targets \citep{vanhasselt2016double}, a soft-updated target network and action masks. Independent Q-learning and a QMIX mixer are configuration switches. MAPPO uses a shared actor and a pooled centralised critic. Checkpoints are chosen on validation episodes only.
 
-\subsection{Learning from the rule and the residual swarm}
-Let $\pi_{\text{rule}}$ be the domain's best rule. \emph{Imitation, then RL} records transitions from $\pi_{\text{rule}}$, pre-trains with a large-margin loss \citep{hester2018dqfd}, and then fine-tunes with RL while the demonstration loss fades. In the \emph{residual swarm}, each agent observes $o_i$ together with the rule's suggested action $\pi_{\text{rule}}(o_i)$. It chooses either one of its normal actions (an override) or an extra action, \emph{follow the rule}. Pre-training on ``follow the rule'' makes the untrained swarm behave exactly like $\pi_{\text{rule}}$, so RL only has to learn when deviating pays. Every deviation is an explicit, logged decision, which makes the policy easy to audit.
+\subsection{Residual swarm and confidence gate}
+Let $\pi_{\text{rule}}$ be the domain's best rule. In the \emph{residual swarm}, each agent observes $o_i$ together with the rule's suggested action $\pi_{\text{rule}}(o_i)$. It chooses either one of its normal actions (an override) or an extra action, \emph{follow the rule}. Pre-training on ``follow the rule'' with a large-margin loss \citep{hester2018dqfd} makes the untrained swarm behave exactly like $\pi_{\text{rule}}$, so RL only has to learn when deviating pays. The \emph{gate} adds a margin $m$: an agent overrides only if $\max_{a \neq \text{follow}} Q(o_i,a) > Q(o_i,\text{follow}) + m$. The margin is chosen from $\{0, 0.02, 0.05, 0.1, 0.2, 0.5, \infty\}$ on validation fires at the training size and at larger sizes, scoring each margin by its worst size. Since $m=\infty$ is the rule, the chosen swarm is never worse than the rule on validation.
 
-\subsection{Evaluation protocol}\label{sec:protocol}
-Each domain has disjoint train, validation and test splits. For energy these are January to August, September, and October to December 2020. For generated domains, episode seeds start at 0, 5000 and 10000 respectively. Checkpoints and settings are chosen on validation, and the test split is used only for reported numbers. Each method is trained with independent seeds: 10 for energy, 5 for the main methods elsewhere and 3 for variants. All seeds and all rules play the same test episodes. We report means with 95\% hierarchical bootstrap intervals (5{,}000 resamples), which resample training seeds and, jointly, the shared test episodes \citep{agarwal2021rliable}. Comparisons with a rule are paired differences on the same episodes, with a two-sided bootstrap $p$-value from the same resamples, so $p<0.05$ exactly when the interval excludes zero.
+\section{Study design}\label{sec:design}
 
-\section{Domains}
+\subsection{Pre-registration}
+The full protocol is in \prereg{} in the repository. It was committed on 9 December 2026 at 05:13 UTC (commit \texttt{bb33856}), before the data build (05:16 UTC) and the first training run (05:30 UTC) reported in Sections~\ref{sec:grid}--\ref{sec:wildfire}; run times are in the public GitHub Actions log. The fleet sensitivity analysis (Section~\ref{sec:sensitivity}), the sensor-fair wildfire comparison and the external benchmarks were added later and are exploratory. Deviations found afterwards are listed with dates in Appendix~\ref{app:deviations}. Table~\ref{tab:hypotheses} lists the hypotheses and their outcomes.
 
-\paragraph{Grid batteries.} Ten batteries (100\,MW / 400\,MWh each, 90\% round-trip efficiency) shave ERCOT COAST native load for 2020, joined with NREL NSRDB weather for Houston. Each agent chooses to charge, hold or discharge every hour. The rules are a threshold rule and a load-proportional rule. The references are an MPC controller on a 24-hour seasonal-naive forecast and perfect-foresight programs that minimise the peak (LP) or the squared deviation from mean load (QP).
+\input{tables/formal-hypotheses}
 
-\paragraph{Wildfire.} Six drones with a payload of 6 and a view radius of 3 cover a $16\times16$ forest. Two random ignitions spread with probability 0.12 (0.30 downwind) and burn out after 3 to 6 ticks. Drones move three cells per fire tick, drop retardant or hold, and refill on a launch pad. The rule flies to the nearest burning cell and drops. A second action space lets each drone choose \emph{which} fire to fight. In it, a hand-written \emph{spread rule} takes the nearest fire that no other drone is closer to.
+\subsection{Data}
+Table~\ref{tab:datasets} lists the grid data. ERCOT COAST is the weather zone around Houston, and Ontario Demand is the province's load served by the transmission grid. Weather comes from the Open-Meteo historical API \citep{zippenfenig2024openmeteo}, which serves ERA5-based reanalysis \citep{hersbach2020era5}, at Houston and Toronto. All series are hourly, stamped at the start of the hour on the operator's clock. No hour was missing. While building these files we found that the weather in the first version's 2020 sample is stamped in UTC, while its load is in Central time. The swarm's weather inputs there lagged the load by about six hours. Hypothesis H3 measures what this changed.
 
-\paragraph{Hotel housekeeping.} Eight attendants clean the departures of a 300-room, 10-floor hotel from 08:00 to 17:00 in 10-minute steps. Each chooses among six candidate rooms. The objective is guest waiting time, with paid early check-ins weighted three times. The rule cleans the room needed soonest. The reference is a perfect-foresight MILP lower bound that ignores elevator time.
+\input{tables/formal-datasets}
 
-\paragraph{Hotel peak energy, shifts and relocation.} Sixteen equipment agents shift load away from the grid's five annual peak hours, where an Ontario-style global-adjustment charge dominates the bill. Open shifts across five properties are filled by a contract-net market under Ontario Employment Standards Act limits. Guests on oversold nights are relocated by an auction. The last two are deterministic market mechanisms, not learned, and are compared with simple rules and an exact optimum.
+\paragraph{Splits.} ERCOT trains on 2018--2021, validates on 2022 and tests on 2023 and 2024. Ontario trains on 2015--2022, validates on 2023 and tests on 2024 and 2025. Each test year is played as 12 calendar-month episodes, and batteries start each month half full. Forests are generated: training, validation and test fires use disjoint random seeds (from 0, 5{,}000 and 10{,}000).
 
-\paragraph{Benchmarks.} To check the engine we run it unchanged on CityLearn Challenge 2022 (17 homes) and on VMAS navigation \citep{bettini2022vmas} with 4 robots.
+\subsection{No future information}
+In the first version, the swarm and the rules aimed each hour at that day's true mean load, which is known only at the end of the day. Here the flat level is a day-ahead forecast of the daily mean. It is a ridge regression \citep{hoerl1970ridge} on the previous day's mean, the mean a week earlier, day of week, and the day's mean temperature and its square, fitted on the training split. MPC uses a ridge forecast of hourly load from the load 24 and 168 hours earlier, calendar terms and temperature. Temperature is observed reanalysis, standing in for a weather forecast. On the test periods the daily-mean forecast has a mean absolute percentage error of 3.6\% (ERCOT 2020), 4.1\% (ERCOT 2023--2024) and 3.0\% (Ontario), and the hourly forecast 5.0\%, 5.0\% and 3.9\% (\texttt{results/formal/forecast.md}).
 
-Forests and hotels are synthetic, and their generators are released.
+\subsection{Controllers}
+\paragraph{Grid.} ERCOT: 10 batteries of 100\,MW / 400\,MWh, 90\% round trip. Ontario: 12 batteries totalling 1{,}217\,MW / 4\,h, IESO's expected storage in service at the end of 2025, 85\% round trip. Each battery charges, idles or discharges each hour. The swarm sees load, the gap to the flat level, weather, calendar terms, its own charge and the swarm's mean charge, and is trained on random one-week windows (300{,}000 steps, 10 seeds). Baselines are a threshold rule, a proportional rule, a time-of-day rule (charge 00:00--06:00, discharge in a fixed window), and a 24-hour MPC. Each baseline's settings are chosen on the validation year from a grid fixed in advance (Table~\ref{tab:tuning}). The MPC chooses between a seasonal-naive and the ridge forecast. Two perfect-foresight programs, minimum peak (LP) and flattest load (QP), give bounds that no hour-by-hour controller can reach.
 
-\section{Results}\label{sec:results}
+\paragraph{Wildfire.} Six drones with a payload of 6 and a view radius of 3 cover a $16\times16$ forest. Two random ignitions spread with probability 0.12 (0.30 downwind) and burn out after 3 to 6 ticks. Drones move three cells per fire tick, drop retardant or hold, and refill on a launch pad. The nearest-fire rule flies to the nearest burning cell and drops. For the fair-sensor test we add the same rule computed only from a drone's own observation vector, so that observation noise reaches it exactly as it reaches the swarm. Without noise their difference on 200 development fires is $+0.06$ points [$-2.2$, $2.3$]. Larger swarms play a larger forest at the same density, tiled with one launch pad per $16\times16$ tile.
 
-\input{tables/energy}
+\subsection{Statistics}
+Every pre-registered result uses 5 independently trained seeds (10 for the grid main runs and H3). The exploratory sensor-fair comparison and two rows of the wildfire robustness table use the three seeds of the first version (Appendix~\ref{app:deviations}). Intervals are 95\% hierarchical bootstrap intervals (10{,}000 resamples) over training seeds and, jointly, the test episodes that all seeds share \citep{agarwal2021rliable}. Comparisons with a baseline are paired on the same episodes, with a two-sided bootstrap $p$-value from the same resamples. Within each pre-registered family (F1 ERCOT, F2 Ontario, F3 wildfire, F4 ablations), $p$-values are adjusted with Holm's method \citep{holm1979}. Primary grid metrics are the spread cut (reduction in the standard deviation of net load, the swarm's training objective) and the mean daily peak cut. ``Best baseline'' means the baseline with the best validation score, chosen before testing.
+
+\section{Grid batteries}\label{sec:grid}
+
+\input{tables/formal-ercot}
+\input{tables/formal-ontario}
+
+\paragraph{ERCOT 2023--2024 (H1).} The tuned time-of-day rule (charge overnight, discharge 14:00--19:00) scored best on the 2022 validation year and is the comparison for H1 (Table~\ref{tab:formal-ercot}). On the two test years the swarm cuts the spread of net load by 14.2\% [12.5, 15.8] against the rule's 13.7\%, a small but significant gain of $+0.50$ points [0.06, 0.96] (Holm $p=0.027$). It cuts the mean daily peak by 293\,MW against the rule's 388\,MW, a loss of $-96$\,MW [$-153$, $-43$] (Holm $p<0.001$). H1 required a win on both metrics, so it \textbf{fails}. Both differences have the same sign in each test year. The swarm is far ahead of the other three baselines (3.5 to 7.4 points of spread, 204 to 287\,MW of daily peak) and reaches 77\% of the perfect-foresight spread bound (18.4\%). Descriptively, it removes more load from each month's 50 highest hours than the rule (566 against 512\,MW) with about the same number of full battery cycles per month (30). Its cut of the highest hour of each test month, a secondary metric, is lower than the rule's (268 against 514\,MW).
+
+\paragraph{Ontario 2024--2025 (H2).} In Ontario the time-of-day rule (discharge 16:00--21:00) again won validation (Table~\ref{tab:formal-ontario}). The swarm's spread cut, 19.8\% [17.7, 21.8], is not distinguishable from the rule's 20.1\% ($-0.32$ points [$-0.86$, $0.10$], Holm $p=0.17$), and its daily peak cut is lower by 123\,MW [$-169$, $-78$] (486 against 608\,MW, Holm $p<0.001$). H2 \textbf{fails}. The swarm again beats the threshold rule, the proportional rule and the MPC by wide margins (4.8 to 9.8 points), reaches 80\% of the flattest-load bound (24.7\%), and takes slightly more off the 50 highest hours (634 against 606\,MW), but less off each month's highest hour (312 against 535\,MW). In the second test year (2025) the swarm's spread cut is significantly below the rule's ($-0.71$ points [$-1.62$, $-0.03$], descriptive). On both grids, then, a learned swarm trained to flatten load flattens it about as well as the best rule (slightly better in Texas, level in Ontario), but a fixed discharge window is better at the daily peak, which the swarm was not trained to target.
+
+\paragraph{The 2020 result with aligned weather (H3) and without the oracle level (H4).} The H3 run keeps the first version's setup (oracle flat level, one three-month test episode). Replacing the UTC-stamped NSRDB weather with aligned Open-Meteo weather leaves its result unchanged: the swarm's spread cut is 10.95\% [10.83, 11.08] against the published 10.79\%, a difference of $+0.16$ points [0.04, 0.29], inside the pre-registered $\pm1$ point band (H3 \textbf{passes}). The weather inputs carried little of the result. On the same test months the tuned time-of-day rule reaches 9.86\%, above the 9.1\% of the best untuned rule reported in the first version, so the swarm's margin over the strongest rule there is about 1.1 points rather than 1.7. Without the oracle level (the ablation base below, three test months, five seeds), the swarm is not distinguishable from either tuned rule: $+0.18$ points [$-1.62$, $2.22$] against the proportional rule and $+0.35$ [$-2.48$, $4.09$] against the time-of-day rule. For H4, training and testing the ERCOT swarm with the true daily mean as its flat level, as in the first version, raises its spread cut by 0.65 points [0.41, 0.95] (14.8\% against 14.2\%). The best rule does not use the flat level and is unchanged. This runs opposite to H4, which predicted that removing the oracle would hurt the swarm less than the rule. The oracle inflated the swarm's advantage by about as much as the $+0.50$ points it keeps without it.
+
+\input{tables/formal-tuning}
+
+\subsection{Ablations}\label{sec:ablations}
+\input{tables/formal-ablations}
+No ablation significantly lowers the spread cut after Holm correction (H7, Table~\ref{tab:ablations}). Removing calendar inputs ($-3.3$ points, Holm $p=0.067$) and shrinking the network to one layer of 64 units ($-3.0$, $p=0.10$) come closest. Independent learners, a per-battery difference reward, a larger network and removing weather or the swarm-average charge change the result by less than 1.4 points. Adding a one-hot agent id \emph{raises} the spread cut by 1.75 points [0.69, 2.96] (Holm $p<0.001$): with identical batteries, letting each one specialise helps. These ablations use three test months (October--December 2020), so they resolve only differences of a few points.
+
+\subsection{Sensitivity to fleet size and battery duration (exploratory)}\label{sec:sensitivity}
+\input{tables/formal-sensitivity}
+Without retraining, the swarm does not carry over to fleets it was not trained for (Table~\ref{tab:sensitivity}). The tuned time-of-day rule, also unchanged, is ahead on spread in every off-design case, by 0.2 to 0.6 points with half the fleet and by 1.4 to 8.1 points with double the fleet or 2-hour batteries. With 2-hour batteries in Texas the swarm still discharges as if it had four hours, empties early and \emph{raises} the mean daily peak by 55\,MW. Doubling the fleet barely helps the swarm in Ontario (19.8\% to 21.1\%) while the rule rises to 29.2\%, and even the proportional rule and the MPC overtake it. A learned battery swarm therefore has to be retrained, or given its fleet's size and duration as inputs, whenever the fleet changes; a rule needs at most a new validation search.
+
+\section{Wildfire drones}\label{sec:wildfire}
+
 \input{tables/wildfire}
-\input{tables/housekeeping}
 
-\paragraph{Grid batteries: the swarm beats every rule.} The VDN swarm reduces load spread by 10.8\% [10.6, 11.0], against 9.1\% for the proportional rule, 6.8\% for MPC and 5.0\% for the threshold rule ($p<0.001$ each; Table~\ref{tab:energy}). The rules empty the batteries in the hours before the evening peak. The swarm learns to keep charge for the peak hour itself. It closes 74\% of the gap between doing nothing and the perfect-foresight bound on its own objective (14.7\%), and 31\% of the gap between the best rule and that bound. Its peak cut varies by seed, 704\,MW [547, 857] against a bound of 949\,MW set by the fleet's power after losses. QMIX gives a similar result. Independent learners, 3-step returns and MAPPO keep less of the peak. MAPPO is not significantly better than the proportional rule on spread. Choosing checkpoints on validation does not change spread but helps keep the peak cut (704 vs 483\,MW, $p=0.11$).
+\paragraph{Six drones.} With five training seeds for every method (Table~\ref{tab:wildfire}), the nearest-fire rule saves 90.1\% of the forest. The residual swarm saves 89.4\% ($-0.7$ points [$-4.0$, $2.2$], $p=0.64$), a tie. Imitation followed by RL saves 87.2\%, and its QMIX, multi-pad and neighbour-message variants save 82.6 to 86.3\%. A DQN swarm trained from scratch saves 78.0\% and MAPPO 72.9\%, both significantly below the rule. In the target-choice action space the swarm ties its own nearest-fire rule, and a hand-written spread rule (91.2\%) is the best policy in the study. The rule computed only from a drone's own observations saves 87.9\% on these fires, within the episode noise of the full-state rule.
 
-\paragraph{Wildfire: nothing learned beats the rule.} The nearest-fire rule saves 90.1\% of the forest (Table~\ref{tab:wildfire}). The residual swarm ties it ($-0.3$ points [$-3.3$, 2.5], $p=0.81$) with fewer burning cells at the peak. Learning from the rule first is the best non-residual recipe at 87.2\%. Learning from scratch reaches 79.2\%, MAPPO 72.1\%, and neighbour messages lower the imitation swarm to 82.1\%. The idea that helps is hand-written. When drones choose which fire to fight, the spread rule saves 91.2\%. A swarm trained in that action space reaches 88.0\%, level with that space's nearest-fire rule (88.9\%, $p=0.58$) and below the spread rule ($p=0.004$).
+\input{tables/formal-wildfire}
 
-\paragraph{Housekeeping: the rule is near the bound.} Every learned swarm cuts guest waiting about five-fold against floor order (Table~\ref{tab:housekeeping}). None beats the soonest-needed rule at 21.5\,h/day, and the MILP lower bound leaves at most 3.5\,h/day to be won. The residual swarm learns that overriding the rule does not pay and reproduces it exactly. MAPPO ties the rule ($+0.07$\,h, $p=0.43$). VDN, QMIX and independent learners are significantly worse by 0.3 to 0.8\,h.
+\input{tables/formal-sensor-fair}
 
-\input{tables/hotel-energy}
-\input{tables/shifts}
-\input{tables/relocation}
+\paragraph{Equal sensors (H5).} As specified, H5 \textbf{fails} (Table~\ref{tab:formal-wildfire}): the residual swarm and the gated hybrid save significantly more forest than the rule from observations under sensor noise (residual $+11.1$ points at $\sigma=0.1$, Holm $p=0.045$; gated hybrid $+14.0$ and $+33.2$ at $\sigma=0.1$ and $0.3$). After the run we found that this test does not measure what it was meant to. Both swarms receive the rule's suggested move as an input, and that suggestion is computed from the true state before noise is added. Under noise they keep a clean copy of the rule, and the gated hybrid, which never overrides it, is exactly the clean rule (Appendix~\ref{app:deviations}). The pre-registered result is reported unchanged, but it is not evidence that learning copes better with noise.
 
-\paragraph{Hotel peak energy and markets.} With 5 seeds, the learned peak-energy swarm saves \$211k per year [166k, 250k]. That is \$40k less than the peak-alert rule ($p=0.03$; Table~\ref{tab:hotel-energy}), because the rule already sheds load at all five peaks. An earlier single-seed run had suggested the opposite, which shows why multiple seeds matter. The deterministic market swarms come within 3\% of the optimum on shift cost and 5\% on relocation value, ahead of the simple rules (Tables~\ref{tab:shifts} and~\ref{tab:relocation}).
+A sensor-fair comparison, not pre-registered, uses the learned swarms that have no rule input (Table~\ref{tab:sensor-fair}). Against the rule from observations, DQN and imitation-then-RL are never better and imitation is worse at $\sigma=0.3$ ($-10.5$ points). MAPPO is the exception: it saves about 72\% at every noise level, below the rule without noise ($-15.7$) and above it at $\sigma=0.3$ ($+17.6$). One possible reading, which three seeds cannot confirm, is that its policy relies little on fine sensor detail, which costs it in clean conditions and protects it under heavy noise.
 
-\input{tables/citylearn}
-\input{tables/vmas}
+\input{tables/formal-scale-hybrid}
+\input{tables/formal-scale-large}
 
-\paragraph{External benchmarks.} On CityLearn Challenge 2022 the swarm's district score is 0.96 [0.95, 0.97], against 1.03 for CityLearn's OptimizedRBC and 1.13 for its BasicRBC (Table~\ref{tab:citylearn}). It cuts cost by 8\% and the average daily peak by 15\% relative to no battery control. On VMAS navigation the swarm reaches 91\% of goals with 0.07 collisions per episode, while the go-to-goal rule reaches 98\% with 16 collisions (Table~\ref{tab:vmas}). Both results suggest the engine learns sensible policies on tasks it was not designed for.
-
-\section{Robustness and scale}\label{sec:robust}
-
-\input{tables/robust-energy}
-\input{tables/robust-housekeeping}
-\input{tables/robust-wildfire}
-
-No policy is retrained for these tests. A failed agent takes the domain's null action from the failure time on, and the other agents are not told.
-
-\paragraph{Agent failure is handled gracefully.} With 30\% of batteries failing mid-period, the energy swarm still reduces spread by 10.0\%, more than any rule with all of its batteries working (Table~\ref{tab:robust-energy}). In wildfire, every policy keeps at least 93\% of its result with half the drones failed (Table~\ref{tab:robust-wildfire}). In housekeeping, the learned swarm and the rules degrade in proportion as attendants leave or the day gets busier (Table~\ref{tab:robust-housekeeping}).
-
-\paragraph{Value-based swarms are sensitive to sensor noise.} With Gaussian observation noise of $\sigma=0.3$, the imitation swarm falls from 87\% to 44\% forest saved and the residual swarm from 90\% to 64\%. MAPPO is unaffected (72\% in every noise setting). The rules read the true state in our simulator, so this comparison favours them. A deployed rule would face the same sensors.
+\paragraph{Scale and the gate (H6).} H6 \textbf{fails}. Training on a $48\times48$ forest with 24 drones and six ignitions did not produce corrections worth keeping: the best validation checkpoint was the imitation copy of the rule, and validation at 100 and 1{,}000 drones chose an infinite gate margin, so the large-forest hybrid plays the rule at every size (Table~\ref{tab:formal-scale-large}). With the gate off its learned corrections lose about 2 points at 1{,}000 drones (90.9\% against 92.9\%). The 6-drone hybrid's gate also settles on the rule (Table~\ref{tab:formal-scale-hybrid}); with the gate off it falls from 91.6\% at 6 drones to 81.0\% at 1{,}000 while the rule holds 86.4\%. Without any rule in charge, a swarm trained with 6 drones falls from 89.9\% to 40.0\% at 1{,}000 drones and a 6--24 drone curriculum to 34.7\%, while the rule holds 85.9\% (Figure~\ref{fig:scale}, 5 seeds). The gate thus prevents the losses of unguarded learning, but only by reducing the hybrid to the rule: in this study it never found a learned correction that generalises across swarm sizes.
 
 \begin{figure}[t]
 \centering
@@ -143,33 +158,111 @@ No policy is retrained for these tests. A failed agent takes the domain's null a
 \legend{{Nearest-fire rule},{Swarm trained with 6 drones},{Swarm with 6--24 drone curriculum}}
 \end{semilogxaxis}
 \end{tikzpicture}
-\caption{Wildfire scale with launch pads tiling the forest. Each model runs unchanged at every size; error bars are 95\% intervals over 3 training seeds.}
+\caption{Wildfire scale with launch pads tiling the forest. Each model runs unchanged at every size; error bars are 95\% intervals over training seeds.}
 \label{fig:scale}
 \end{figure}
 
-\input{tables/compute}
+\section{External benchmarks (exploratory)}
 
-\paragraph{Learned drone swarms do not scale.} One network runs unchanged at any swarm size with the same parameters, and choosing actions for 1{,}000 drones takes 2.7\,ms on one CPU core (Table~\ref{tab:compute}). With a single corner launch pad, refill trips dominated at large sizes, so we tile the forest with pads. The nearest-fire rule then saves 86 to 92\% of the forest at every size (Figure~\ref{fig:scale}). The swarm trained with 6 drones matches the rule at its training size (90.5\%) but falls to 82.6\%, 65.9\% and 47.9\% at 24, 100 and 1{,}000 drones. A curriculum from 6 to 24 drones was worse at every size. The battery swarm keeps its peak cut at 10, 100 and 1{,}000 agents, but the fleet's total power stays 1\,GW. This shows stable coordination, not added benefit.
+\input{tables/citylearn}
+\input{tables/vmas}
+
+With five seeds, the swarm scores 0.95 [0.94, 0.96] on CityLearn 2022 (lower is better), ahead of the benchmark's optimised rule (1.03), with a 9\% lower cost and a 17\% lower daily peak than no control (Table~\ref{tab:citylearn}). These rules are the benchmark's own and were not tuned by us. In VMAS navigation the swarm reaches 93\% of goals with 0.1 collisions per episode, MAPPO 94\% with 2.3, and the go-to-goal rule 98\% with 16 (Table~\ref{tab:vmas}). The learned swarms trade a few goals for far fewer collisions.
+
+\section{Robustness}\label{sec:robust}
+
+\input{tables/robust-energy}
+\input{tables/robust-wildfire}
+
+No policy is retrained for these tests. A failed agent takes the domain's null action from the failure time on, and the other agents are not told. Table~\ref{tab:robust-energy} is from the first version (2020, oracle flat level) and is kept for completeness. There the swarm loses 1.8 points of spread when half the batteries fail, and the rules lose 0.2 to 2.6. In wildfire (Table~\ref{tab:robust-wildfire}) every policy keeps at least 93\% of its result when half the drones fail. Under sensor noise, the residual swarm's high numbers come from its clean rule input (Section~\ref{sec:wildfire}). The fair comparison is with the rule from observations, which falls to 73.6\% and 54.6\%. On stronger wind and four ignitions, conditions not seen in training, the residual swarm (80.3\% and 70.2\%) is close to the full-state rule (77.8\% and 70.5\%), the rule from observations saves 80.1\% and 74.5\%, and the spread rule is best (80.8\% and 76.7\%). These scenario comparisons are not paired tests.
 
 \section{Discussion}
 
-Across domains, one pattern explains our results. A learned swarm helps when the best simple rule cannot express the good policy. In energy, rules that react to the current load cannot hold charge for a peak that arrives hours later, but a learned value function can. When the rule's structure already matches the problem, as in nearest-fire suppression or soonest-needed cleaning, learning only adds variance. The residual swarm makes this trade-off explicit. It costs nothing where the rule is good, because it can always follow the rule. It has not yet found improvements where we measured none to find: in housekeeping, the bound leaves at most 3.5\,h/day.
+\paragraph{When does learning help?} Across both domains the answer depends less on the learning method than on how much room the best rule leaves. On the grids, the untuned rules of the first version left a lot of room, and the swarm's apparent lead over them was real. A time-of-day rule with two settings chosen on one validation year closes almost all of it: the swarm is level with it on spread in Ontario, slightly ahead in Texas, and behind on the daily peak in both. A fixed evening discharge window already matches the main structure of these load curves, which peak at the same hour most days. The swarm takes slightly more off each month's 50 highest hours; we speculate that this comes from irregular days a fixed window misses, but we did not test it, and the metric was secondary. The swarm was also trained only to flatten load, while the rules were tuned on a score that includes the daily peak; a swarm trained or selected on the same score is the obvious next test. In wildfire, the nearest-fire rule is close to the best of the policies we tried, and of the learned swarms without rule access only imitation-then-RL came within the noise of it in clean conditions ($-2.9$ points [$-7.1$, $0.8$]).
 
-For practitioners, this suggests a simple order of work. First write the best rule and compute a bound. Then use learning where the gap between them is large and the rule's structure is the bottleneck. Our wildfire results also show that thinking about coordination by hand (the spread rule) can beat learning it.
+\paragraph{What the gate buys.} The confidence gate never made the hybrid worse than the rule on any test, at any size, because validation could always choose to switch learning off, and here it always did. It also never found a learned correction that survived at 1{,}000 drones. A rule-led design is therefore safe to deploy, but in this study it did not add value over the rule it wraps.
+
+\paragraph{A practical order of work.} For an operator, our results suggest the following order. First tune the simple rule on held-out data; this alone changed the grid conclusion. Next compare it with perfect-foresight bounds to see how much room is left (here 4 to 5 points of spread). Only then train a learned controller, test it against the tuned rule on years it has not seen, and keep it only if it wins on the metric that is paid for. If the learned controller has to run at a scale it was not trained for, keep the rule in charge and let a validated gate decide when to deviate.
+
+\section{Threats to validity}\label{sec:threats}
+
+\paragraph{Internal validity.} The two sides did not get the same tuning budget. Each rule had 2 to 18 settings searched on validation data, while the swarm kept the hyperparameters of the first version and only chose checkpoints on validation. This favours the rules, so it can make a swarm win harder to get, not easier. Several chosen rule settings lie at the edge of the pre-registered grid (Table~\ref{tab:tuning}). A wider grid might strengthen those rules further, which would also work against the swarm. In wildfire, the rule and the swarm draw different random tie-breaks, which changes how a fire evolves. Single fires therefore differ by up to $\pm$35 points between two equivalent policies. We pair every comparison on the same fires and use 10 to 50 fires per cell, but differences under about 2 points cannot be resolved. Seeds 3 and 4 of the variants that previously had three seeds were trained with the current engine. Its defaults are unchanged, but library versions differ from the first runs (recorded in each run's manifest).
+
+\paragraph{External validity.} The grid results cover two systems, one Texas weather zone and one Canadian province, with battery fleets sized from public figures. These are not real dispatch records. Market prices, network constraints, degradation and the operator's own rules are absent. Weather inputs are reanalysis, not forecasts, so a deployed swarm would see noisier inputs. Forests are generated by a cellular automaton without terrain, fuel types or real fire physics. No policy was tested on hardware or with people.
+
+\paragraph{Construct validity.} Spread cut and daily peak cut stand in for the quantities an operator pays for: energy cost, capacity charges, reliability. A controller can flatten load and still miss the single hour that sets a capacity charge. We therefore also report the cut over each month's 50 highest-load hours and the battery cycles used. Monthly episodes restart every battery half full, which removes carry-over between months that a real fleet would have. Forest saved ignores the value of what burns and the cost of each sortie.
+
+\paragraph{Statistical conclusion validity.} Families, tests, pass rules and seed counts were fixed before the runs, and Holm's method controls the family-wise error rate within each family. Bootstrap intervals with 5 to 10 seeds can be too narrow when seeds are few \citep{agarwal2021rliable}. We therefore report effect sizes with intervals, not only pass or fail. Results that were not pre-registered, such as per-year splits and secondary metrics, are labelled descriptive.
 
 \section{Limitations}
-Energy results use one year of one ERCOT zone. Multi-year data and a learned load forecast are left for future work. Forests and hotels are synthetic, so absolute numbers (dollars, hours) depend on the generators' assumptions. The perfect-foresight references know the future and act continuously, so they are bounds, not deployable controllers. Several variants use 3 seeds, which leaves wide intervals. In our simulator the rules read the true state, which flatters them under sensor noise. No policy has been tested on hardware or with people.
+Section~\ref{sec:threats} discusses validity in detail. In short: the grid fleets are simulated on real load, without prices, network limits or degradation; weather is reanalysis, not forecast; forests are a cellular automaton; and the swarm's own hyperparameters were not tuned, while the rules' settings were. The H5 test was flawed in design, and the sensor-fair comparison that replaces it was not pre-registered. The grid robustness table comes from the first version's models, and the wildfire robustness rows for RL from scratch and MAPPO use their three original seeds. The ablations use only three test months. The hotel results in Appendix~\ref{app:hotel} were not re-examined under this protocol.
 
 \section{Conclusion}
-A learned swarm beat hand-written rules where the rules' structure was the bottleneck: grid batteries and CityLearn. It did not beat them where a simple rule was near the bound: wildfire and housekeeping. Starting from the rule and learning only when to override it removes the downside, but it did not find an upside in those domains. Making learned swarms scale beyond their training size, and robust to noisy sensors, are the open problems this study points to.
+We tested the claims of a first, informal study under a pre-registered protocol, with tuned rules, no oracle inputs, more data, more seeds and corrected statistics. Most of the headline claims did not survive in their original form. A parameter-shared VDN swarm flattens real grid load on two systems and several held-out years about as well as the best tuned rule, and better than threshold, proportional and MPC controllers by wide margins, but it does not beat a tuned time-of-day rule on both pre-registered metrics. In wildfire suppression a rule-led residual swarm ties the nearest-fire rule at six drones, and a gated hybrid stays at the rule's level from 6 to 1{,}000 drones, but only because its validated gate switches learning off. The first version's 2020 result is unchanged with aligned weather data, but it depended on an oracle input and an untuned rule. We think the main lesson is about evaluation: a learned swarm should be compared with the best rule an operator would actually tune, on data it has not seen, before any claim that it beats the rule.
 
-\section*{Code and data availability}
-Code, configurations, per-seed results and the scripts that generate every table and figure in this paper are available at \repo{} under the MIT license.
+\section*{Code, data and reproducibility}
+Code, configurations, the pre-registration, per-seed and per-episode results, and the scripts that generate every table and figure are at \repo{} under the MIT license. The open grid datasets, with checksums, are in \texttt{apps/energy/data/open/}. \texttt{docs/formal-study/REPRODUCE.md} gives the pinned environment and one command per result; \texttt{make formal} re-runs every hypothesis test from the stored episodes in minutes. Compute is reported in Appendix~\ref{app:compute}.
 
 \section*{Acknowledgements}
-The author used AI tools (Claude, Claude Code, Antigravity and Gemini) for software development and drafting. The author designed the study, checked all results and takes full responsibility for the content.
+The author used AI tools (Claude, Claude Code, Antigravity and Gemini) for software development and drafting. The author designed the study, checked all results and takes full responsibility for the content. Weather data: Open-Meteo.com (CC BY 4.0). Load data: ERCOT and the IESO.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
+
+\appendix
+
+\section{Deviations from the pre-registration}\label{app:deviations}
+All deviations are recorded in \prereg{} with dates, before the affected runs unless noted.
+\begin{enumerate}
+  \item The rule from observations was checked at $\sigma=0$ on 200 development fires (seeds 20{,}000+): difference to the nearest-fire rule $+0.06$ points [$-2.2$, $+2.3$]. A first version without the in-view tie-break was run once under noise on test fires during development; it is not used.
+  \item The ``50 highest-load hours'' metric is computed within each monthly test episode.
+  \item The large-forest swarm's 6-drone test plays a $48\times48$ forest with 2 ignitions, because the forest never shrinks below its training size.
+  \item The UTC stamp of the 2020 NSRDB weather was found while checking the new data, before any affected run. H3 measures its effect.
+  \item Tuned settings at the edge of a pre-registered grid were kept; grids were not widened after seeing validation scores.
+\end{enumerate}
+Recorded after the runs:
+\begin{enumerate}\setcounter{enumi}{5}
+  \item \textbf{H5 does not measure what it was meant to.} The residual and hybrid swarms receive the rule's suggested move computed from the true state, before sensor noise is added. Under noise they keep a clean copy of the rule, while the rule they are compared with reads noisy inputs. H5 is reported as specified (fail), and a sensor-fair comparison of the swarms without rule input is added as exploratory (Table~\ref{tab:sensor-fair}).
+  \item H6 fails because the large-forest hybrid's best checkpoint was its imitation copy and validation chose an infinite gate margin. It is reported as is.
+  \item In the analysis code, metrics that a policy does not report (the perfect-foresight programs have no daily-peak or top-50 metric) are treated as missing rather than as an error. No reported number changed.
+  \item The exploratory sensor-fair comparison and the wildfire robustness rows for RL from scratch and MAPPO use the three seeds of the first version, whose saved models were evaluated under noise. Seeds 3 and 4 of those methods were trained for Table~\ref{tab:wildfire} only, so the same method shows 78.0\% / 72.9\% there (5 seeds) and 79.2\% / 72.1\% in the 3-seed tables.
+  \item Load files are converted from the operators' hour-ending stamps to start-of-hour stamps (the pre-registration said ``hour ending, as published''). The spring daylight-saving hour does not exist on the ERCOT clock and is not counted as missing.
+  \item Secondary grid metrics are computed per monthly test episode: the ``annual'' peak cut is the cut of each month's highest hour, and battery cycles are per month.
+  \item Both grids' tuned time-of-day rules use a window length of 5 hours, the edge of the pre-registered grid; kept as chosen.
+  \item The fleet sensitivity analysis and the 5-seed CityLearn and VMAS runs were added after the pre-registration and are exploratory.
+  \item Compute was 2{,}093 job-minutes across all runs, slightly above the pre-registered estimate of 1{,}500--2{,}000.
+\end{enumerate}
+
+\section{Compute}\label{app:compute}
+\input{tables/formal-compute}
+\input{tables/compute}
+
+\section{Data card}\label{app:datacard}
+\begin{itemize}
+  \item \textbf{Sources.} ERCOT hourly native-load archives, COAST weather zone, 2018--2024 (public). IESO \texttt{PUB\_Demand} reports, Ontario Demand, 2015--2025 (public). Open-Meteo historical weather API (ERA5-based reanalysis; CC BY 4.0) at Houston (29.76\,N, 95.37\,W) and Toronto (43.65\,N, 79.38\,W). The first version's 2020 sample combines ERCOT load with NREL NSRDB weather.
+  \item \textbf{Processing.} Hour-ending stamps are converted to start-of-hour on the operator's clock (ERCOT: Central prevailing time; IESO: Eastern Standard Time all year). On the autumn daylight-saving change the duplicated hour is averaged. Gaps of up to 3 hours are interpolated; none occurred. The builder is \texttt{apps/energy/pipeline/open\_data.py}, and SHA-256 checksums are committed.
+  \item \textbf{Known issues.} The NSRDB weather in the 2020 sample is stamped in UTC, so it lags the load by about six hours. ERCOT 2021 includes Winter Storm Uri (in training only). Open-Meteo and ERCOT may revise past values, so a rebuilt file can differ slightly from the committed one.
+  \item \textbf{Generated data.} Forests, CityLearn batteries and VMAS scenes are simulated. Each episode is fixed by its seed.
+  \item \textbf{Intended use.} Research on decentralised control and on evaluating learned controllers against rules. The data are not suitable for operational forecasting.
+\end{itemize}
+
+\section{Model card}\label{app:modelcard}
+\begin{itemize}
+  \item \textbf{Models.} Parameter-shared Q-networks (two hidden layers of 128 units for the grid, 256 for wildfire), trained with VDN, independent Q-learning or QMIX, and residual and gated variants (Section~3). MAPPO is a baseline. Grid networks have about 18k parameters; wildfire networks about 110k.
+  \item \textbf{Inputs.} Grid: normalised load, gap to the forecast flat level, weather, calendar terms, own and mean charge. Wildfire: a $7\times7$ window of fire, fuel and other drones, payload, direction to the nearest fire and pad, wind, and the local share of burning cells.
+  \item \textbf{Training and evaluation.} Seeds, splits and tests as in Section~\ref{sec:design}. Every run stores its configuration, git commit, library versions and per-episode results.
+  \item \textbf{Intended use.} Research and teaching, and as a benchmark for comparing learned swarms with rules and bounds.
+  \item \textbf{Out of scope.} Controlling real batteries, aircraft or buildings. No policy has safety guarantees beyond action masks and the gate, and none has been tested on hardware.
+  \item \textbf{Known failure modes.} Learned drone swarms lose ground as the swarm grows beyond its training size. Value-based swarms degrade under observation noise. A gate validated at the deployment sizes chose to switch learning off entirely (Section~\ref{sec:wildfire}). Trained grid swarms do not transfer to a different fleet size or battery duration without retraining (Section~\ref{sec:sensitivity}).
+\end{itemize}
+
+\section{Hotel operations (from version 1)}\label{app:hotel}
+These results come from the first version and were not re-run; hotel work is outside the formal study.
+
+\input{tables/housekeeping}
+\input{tables/hotel-energy}
+\input{tables/shifts}
+\input{tables/relocation}
+\input{tables/robust-housekeeping}
 
 \end{document}

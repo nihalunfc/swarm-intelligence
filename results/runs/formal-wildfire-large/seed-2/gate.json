@@ -1,0 +1,84 @@
+{
+  "chosen": {
+    "margin": Infinity,
+    "forest_saved_pct": 92.81282461911357,
+    "by_size": {
+      "trained": 97.03993055555556,
+      "100 agents": 96.75618489583333,
+      "1000 agents": 92.81282461911357
+    },
+    "override_rate_pct": 0.0
+  },
+  "tried": [
+    {
+      "margin": 0.0,
+      "forest_saved_pct": 81.41047004847644,
+      "by_size": {
+        "trained": 97.66059027777779,
+        "100 agents": 92.00954861111111,
+        "1000 agents": 81.41047004847644
+      },
+      "override_rate_pct": 13.239705385434826
+    },
+    {
+      "margin": 0.02,
+      "forest_saved_pct": 82.24398372576178,
+      "by_size": {
+        "trained": 97.66276041666667,
+        "100 agents": 92.22113715277776,
+        "1000 agents": 82.24398372576178
+      },
+      "override_rate_pct": 11.590225765851564
+    },
+    {
+      "margin": 0.05,
+      "forest_saved_pct": 83.33443343144044,
+      "by_size": {
+        "trained": 97.61067708333333,
+        "100 agents": 92.1435546875,
+        "1000 agents": 83.33443343144044
+      },
+      "override_rate_pct": 10.728875403540648
+    },
+    {
+      "margin": 0.1,
+      "forest_saved_pct": 84.98701523545706,
+      "by_size": {
+        "trained": 96.82291666666666,
+        "100 agents": 92.61447482638889,
+        "1000 agents": 84.98701523545706
+      },
+      "override_rate_pct": 9.203693526605015
+    },
+    {
+      "margin": 0.2,
+      "forest_saved_pct": 86.72334877077562,
+      "by_size": {
+        "trained": 97.13975694444443,
+        "100 agents": 93.61273871527777,
+        "1000 agents": 86.72334877077562
+      },
+      "override_rate_pct": 6.6331136553924575
+    },
+    {
+      "margin": 0.5,
+      "forest_saved_pct": 89.14690096952909,
+      "by_size": {
+        "trained": 97.03993055555556,
+        "100 agents": 95.91417100694444,
+        "1000 agents": 89.14690096952909
+      },
+      "override_rate_pct": 3.2100979805119034
+    },
+    {
+      "margin": Infinity,
+      "forest_saved_pct": 92.81282461911357,
+      "by_size": {
+        "trained": 97.03993055555556,
+        "100 agents": 96.75618489583333,
+        "1000 agents": 92.81282461911357
+      },
+      "override_rate_pct": 0.0
+    }
+  ]
+}

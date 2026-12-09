@@ -136,3 +136,10 @@ def test_failed_agents_get_no_work_from_rules_that_assign_rooms():
         before = inner.busy.copy()
         obs, *_ = env.step(a)
         assert not ((inner.busy > 0) & (before == 0) & env.failed).any()
+
+
+def test_holm_matches_textbook_example():
+    from swarm.stats import holm
+
+    adj = holm([0.01, 0.04, 0.03, 0.005])
+    assert np.allclose(adj, [0.03, 0.06, 0.06, 0.02])

@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Ablations of the 2020 grid swarm (forecast flat level, 5 seeds each): change in spread cut against the full model (12.82 [10.86, 15.09]\%). Holm within the family.}
+\label{tab:ablations}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrr}
+\toprule
+Ablation & Difference (points) & $p$ & $p$ (Holm) \\
+\midrule
+(a) independent learners instead of VDN & -0.29 [-2.13, +1.31] & 0.752 & 1.000 \\
+(b) agent id added & +1.75 [+0.69, +2.96] & $<$0.001 & $<$0.001 \\
+(c) no weather inputs & -1.35 [-5.19, +1.19] & 0.578 & 1.000 \\
+(d) no calendar inputs & -3.27 [-7.30, -0.28] & 0.010 & 0.067 \\
+(e) no swarm-average charge input & -0.72 [-2.06, +0.32] & 0.207 & 1.000 \\
+(f) network {[}64{]} & -3.03 [-7.72, -0.29] & 0.017 & 0.103 \\
+(g) network {[}256, 256{]} & -0.19 [-1.22, +0.67] & 0.631 & 1.000 \\
+(h) per-battery difference reward (independent learners) & +0.14 [-1.64, +1.85] & 0.855 & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
