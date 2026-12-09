@@ -383,7 +383,7 @@ def write_static_tex() -> None:
                         .replace("{,} Open", ", Open").replace("archives{,}", "archives,").replace("reports{,}", "reports,"))
     rows.append("ERCOT COAST + NSRDB (first paper) & 2020 & 8{,}784 & 0 & -- & ERCOT; NREL NSRDB (UTC-stamped)")
     _table("formal-datasets", "Grid datasets. Load is hourly, start-of-hour, local clock of the operator; weather is "
-           "ERA5-based reanalysis from Open-Meteo (CC BY 4.0). Missing hours are before interpolation.",
+           "ERA5-based reanalysis from Open-Meteo (CC BY 4.0). Missing hours are before interpolation; the spring daylight-saving hour does not exist on the operator's clock and is not counted.",
            "tab:datasets", "p{4.3cm}lrrrp{3.2cm}", "Dataset & Years & Hours & Missing & Mean / max MW & Sources", rows)
     rows = []
     for label, name in (("formal-ercot", "ERCOT"), ("formal-ontario", "Ontario"), ("formal-2020", "ERCOT 2020")):
@@ -451,17 +451,18 @@ def write_tex(res: dict, cells: dict) -> None:
                 continue
             nm = TEX_POL.get(p, p) + (" (best on validation)" if p == g["best_baseline"] else "")
             rows.append(nm + " & " + " & ".join(_t(*ms[m]) if m in ms else "--" for m in
-                                                ("std_reduction_pct", "daily_peak_cut_mw", "top50_cut_mw", "cycles")))
+                                                ("std_reduction_pct", "daily_peak_cut_mw", "peak_reduction_mw", "top50_cut_mw",
+                                                 "cycles")))
         tests = res["families"]["F1" if h == "H1" else "F2"]
         diff = "; ".join(f"{'spread' if 'std' in t['test'] else 'daily peak'} "
                          f"{t['diff']:+.2f} [{t['diff_lo']:+.2f}, {t['diff_hi']:+.2f}], Holm $p$={_tp(t['p_holm'])}"
                          for t in tests)
         region = "ERCOT COAST, test 2023--2024" if h == "H1" else "Ontario, test 2024--2025"
         _table(f"formal-{name}", f"{region}: {g['seeds']} training seeds, {g['episodes']} monthly test episodes. "
-               "Spread cut (\\%), mean daily peak cut (MW), cut over each month's 50 highest-load hours (MW), and "
-               "full battery cycles per month. Mean [95\\% CI]. Bounds use perfect foresight. Swarm minus best baseline: "
-               f"{diff}.", f"tab:formal-{name}", "lrrrr",
-               "Policy & Spread cut & Daily peak cut & Top-50 h cut & Cycles", rows)
+               "Spread cut (\\%), mean daily peak cut (MW), cut of each month's highest hour (MW), cut over each "
+               "month's 50 highest-load hours (MW), and full battery cycles per month. Mean [95\\% CI]. Bounds use perfect foresight. Swarm minus best baseline: "
+               f"{diff}.", f"tab:formal-{name}", "lrrrrr",
+               "Policy & Spread cut & Daily peak cut & Monthly peak cut & Top-50 h cut & Cycles", rows)
     f4 = res["families"].get("F4")
     if f4:
         rows = [f"{t['test'].replace('[', '{[}').replace(']', '{]}')} & {t['diff']:+.2f} [{t['diff_lo']:+.2f}, "

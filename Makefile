@@ -59,6 +59,7 @@ formal-train:         ## train every formal-study run locally (long; Actions run
 
 formal-analyze:       ## test every pre-registered hypothesis from results/runs/ -> results/formal/hypotheses.md
 	PYTHONPATH=core:. $(PY) experiments/formal/analyze.py
+	PYTHONPATH=core:. $(PY) experiments/formal/forecast_error.py
 
 formal: formal-verify formal-tune formal-analyze
 

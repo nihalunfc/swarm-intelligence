@@ -174,3 +174,20 @@ Recorded after the wave 1 results (wildfire and ablations):
   added and labelled **exploratory, not pre-registered** (`results/formal/hypotheses.md`).
 - 2026-12-09. H6 fails because the large-forest hybrid's best checkpoint was its imitation copy and
   validation chose an infinite gate margin, so the swarm plays the rule at every size. Reported as is.
+
+Recorded after wave 2 and wave 3 and an independent review of the draft:
+
+- 2026-12-09. The analysis treats metrics that a policy does not report (perfect-foresight programs have no
+  daily-peak or top-50 metric) as missing instead of raising an error. No reported number changed.
+- 2026-12-09. The exploratory sensor-fair comparison and the wildfire robustness rows for RL from scratch and
+  MAPPO use the three seeds of the first version (their saved models); seeds 3 and 4 of those methods were
+  trained for the 6-drone results table only.
+- 2026-12-09. Load files are converted from hour-ending to start-of-hour stamps (`open_data.py`), not kept
+  "hour ending, as published". The spring DST hour does not exist on the ERCOT clock and is not counted as
+  missing.
+- 2026-12-09. Secondary grid metrics are per monthly test episode: "annual peak cut" is the cut of each
+  month's highest hour, and battery cycles are per month.
+- 2026-12-09. Both grids' tuned time-of-day rules chose window length 5, the edge of the grid; kept.
+- 2026-12-09. Added after registration, exploratory: fleet sensitivity (wave 3, no retraining), 5-seed
+  CityLearn and VMAS, forecast error table (`experiments/formal/forecast_error.py`).
+- 2026-12-09. Total compute 2,093 job-minutes, slightly above the 1,500-2,000 estimate.

@@ -5,7 +5,7 @@ Two records, both under Nihal's own Zenodo account:
 | Record | What | Resource type | Licence | How |
 | :-- | :-- | :-- | :-- | :-- |
 | 1. Paper | `paper/main.pdf` (+ `arxiv.tar.gz` source) | Publication → Preprint | CC BY 4.0 | upload form, steps below |
-| 2. Code and data | this repository at tag `v0.3.0` | Software | MIT | GitHub–Zenodo integration (optional) |
+| 2. Code and data | this repository at tag `v0.3.0` | Software | MIT | GitHub–Zenodo integration (recommended: it freezes the exact code, data and per-episode results the paper used) |
 
 A published Zenodo record and its DOI are permanent. The metadata can be edited at any time, but its files
 can be changed by you only within 45 days of publishing. Read the PDF once more before pressing **Publish**.
