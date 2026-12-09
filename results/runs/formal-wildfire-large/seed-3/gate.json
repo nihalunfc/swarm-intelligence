@@ -1,0 +1,84 @@
+{
+  "chosen": {
+    "margin": Infinity,
+    "forest_saved_pct": 92.81282461911357,
+    "by_size": {
+      "trained": 97.03993055555556,
+      "100 agents": 96.75618489583333,
+      "1000 agents": 92.81282461911357
+    },
+    "override_rate_pct": 0.0
+  },
+  "tried": [
+    {
+      "margin": 0.0,
+      "forest_saved_pct": 92.81282461911357,
+      "by_size": {
+        "trained": 97.03993055555556,
+        "100 agents": 96.75618489583333,
+        "1000 agents": 92.81282461911357
+      },
+      "override_rate_pct": 0.0
+    },
+    {
+      "margin": 0.02,
+      "forest_saved_pct": 92.81282461911357,
+      "by_size": {
+        "trained": 97.03993055555556,
+        "100 agents": 96.75618489583333,
+        "1000 agents": 92.81282461911357
+      },
+      "override_rate_pct": 0.0
+    },
+    {
+      "margin": 0.05,
+      "forest_saved_pct": 92.81282461911357,
+      "by_size": {
+        "trained": 97.03993055555556,
+        "100 agents": 96.75618489583333,
+        "1000 agents": 92.81282461911357
+      },
+      "override_rate_pct": 0.0
+    },
+    {
+      "margin": 0.1,
+      "forest_saved_pct": 92.81282461911357,
+      "by_size": {
+        "trained": 97.03993055555556,
+        "100 agents": 96.75618489583333,
+        "1000 agents": 92.81282461911357
+      },
+      "override_rate_pct": 0.0
+    },
+    {
+      "margin": 0.2,
+      "forest_saved_pct": 92.81282461911357,
+      "by_size": {
+        "trained": 97.03993055555556,
+        "100 agents": 96.75618489583333,
+        "1000 agents": 92.81282461911357
+      },
+      "override_rate_pct": 0.0
+    },
+    {
+      "margin": 0.5,
+      "forest_saved_pct": 92.81282461911357,
+      "by_size": {
+        "trained": 97.03993055555556,
+        "100 agents": 96.75618489583333,
+        "1000 agents": 92.81282461911357
+      },
+      "override_rate_pct": 0.0
+    },
+    {
+      "margin": Infinity,
+      "forest_saved_pct": 92.81282461911357,
+      "by_size": {
+        "trained": 97.03993055555556,
+        "100 agents": 96.75618489583333,
+        "1000 agents": 92.81282461911357
+      },
+      "override_rate_pct": 0.0
+    }
+  ]
+}

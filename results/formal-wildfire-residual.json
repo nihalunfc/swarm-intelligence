@@ -1,0 +1,348 @@
+{
+  "formal-wildfire-residual": {
+    "app": "wildfire",
+    "split": "test",
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "episodes": 50,
+    "metrics": [
+      "forest_saved_pct",
+      "burned_cells",
+      "peak_fire_cells",
+      "contained",
+      "return"
+    ],
+    "policies": {
+      "swarm (trained)": {
+        "forest_saved_pct": [
+          89.3609375,
+          86.14996093750001,
+          91.80632812500001
+        ],
+        "burned_cells": [
+          27.236,
+          20.9758,
+          35.4561
+        ],
+        "peak_fire_cells": [
+          10.244,
+          8.7,
+          12.064099999999998
+        ],
+        "contained": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "return": [
+          -2.592368,
+          -3.4677145999999994,
+          -1.9365817999999997
+        ]
+      },
+      "no drones": {
+        "forest_saved_pct": [
+          33.21875,
+          27.5154296875,
+          39.3671875
+        ],
+        "burned_cells": [
+          170.96,
+          155.22,
+          185.5605
+        ],
+        "peak_fire_cells": [
+          37.9,
+          34.48,
+          41.36
+        ],
+        "contained": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "return": [
+          -18.69024000000002,
+          -20.210572000000024,
+          -17.05317600000002
+        ]
+      },
+      "random": {
+        "forest_saved_pct": [
+          36.8046875,
+          30.7498046875,
+          42.84375
+        ],
+        "burned_cells": [
+          161.78,
+          146.32,
+          177.2805
+        ],
+        "peak_fire_cells": [
+          34.7,
+          31.42,
+          38.02
+        ],
+        "contained": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "return": [
+          -17.40692000000001,
+          -19.020305000000015,
+          -15.79061000000001
+        ]
+      },
+      "nearest-fire rule": {
+        "forest_saved_pct": [
+          90.1015625,
+          87.3904296875,
+          92.515625
+        ],
+        "burned_cells": [
+          25.34,
+          19.16,
+          32.280499999999996
+        ],
+        "peak_fire_cells": [
+          10.36,
+          8.84,
+          12.0
+        ],
+        "contained": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "return": [
+          -2.3691199999999997,
+          -3.0696179999999997,
+          -1.746418
+        ]
+      },
+      "nearest-fire rule (from observations)": {
+        "forest_saved_pct": [
+          87.859375,
+          84.1482421875,
+          91.0626953125
+        ],
+        "burned_cells": [
+          31.08,
+          22.8795,
+          40.580499999999994
+        ],
+        "peak_fire_cells": [
+          11.54,
+          9.48,
+          13.840499999999993
+        ],
+        "contained": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "return": [
+          -2.9531199999999997,
+          -3.9112679999999997,
+          -2.1204349999999996
+        ]
+      }
+    },
+    "comparisons": {
+      "no drones": {
+        "forest_saved_pct": {
+          "diff": 56.1421875,
+          "diff_lo": 50.4890234375,
+          "diff_hi": 61.60015625,
+          "p_value": 0.0,
+          "p_value_episodes": 0.0,
+          "n_seeds": 5,
+          "n_episodes": 50
+        },
+        "burned_cells": {
+          "diff": -143.724,
+          "diff_lo": -157.6964,
+          "diff_hi": -129.2519,
+          "p_value": 0.0,
+          "p_value_episodes": 0.0,
+          "n_seeds": 5,
+          "n_episodes": 50
+        },
+        "peak_fire_cells": {
+          "diff": -27.656,
+          "diff_lo": -30.6002,
+          "diff_hi": -24.6679,
+          "p_value": 0.0,
+          "p_value_episodes": 0.0,
+          "n_seeds": 5,
+          "n_episodes": 50
+        },
+        "contained": {
+          "diff": 0.0,
+          "diff_lo": 0.0,
+          "diff_hi": 0.0,
+          "p_value": 1.0,
+          "p_value_episodes": 1.0,
+          "n_seeds": 5,
+          "n_episodes": 50
+        },
+        "return": {
+          "diff": 16.097872000000024,
+          "diff_lo": 14.562388200000019,
+          "diff_hi": 17.59562260000003,
+          "p_value": 0.0,
+          "p_value_episodes": 0.0,
+          "n_seeds": 5,
+          "n_episodes": 50
+        }
+      },
+      "random": {
+        "forest_saved_pct": {
+          "diff": 52.55625,
+          "diff_lo": 46.6165234375,
+          "diff_hi": 58.630039062499996,
+          "p_value": 0.0,
+          "p_value_episodes": 0.0,
+          "n_seeds": 5,
+          "n_episodes": 50
+        },
+        "burned_cells": {
+          "diff": -134.544,
+          "diff_lo": -150.09290000000001,
+          "diff_hi": -119.33830000000003,
+          "p_value": 0.0,
+          "p_value_episodes": 0.0,
+          "n_seeds": 5,
+          "n_episodes": 50
+        },
+        "peak_fire_cells": {
+          "diff": -24.456,
+          "diff_lo": -27.5,
+          "diff_hi": -21.352,
+          "p_value": 0.0,
+          "p_value_episodes": 0.0,
+          "n_seeds": 5,
+          "n_episodes": 50
+        },
+        "contained": {
+          "diff": 0.0,
+          "diff_lo": 0.0,
+          "diff_hi": 0.0,
+          "p_value": 1.0,
+          "p_value_episodes": 1.0,
+          "n_seeds": 5,
+          "n_episodes": 50
+        },
+        "return": {
+          "diff": 14.81455200000001,
+          "diff_lo": 13.211683800000005,
+          "diff_hi": 16.450633000000014,
+          "p_value": 0.0,
+          "p_value_episodes": 0.0,
+          "n_seeds": 5,
+          "n_episodes": 50
+        }
+      },
+      "nearest-fire rule": {
+        "forest_saved_pct": {
+          "diff": -0.740625,
+          "diff_lo": -3.9908984375,
+          "diff_hi": 2.1972656249999942,
+          "p_value": 0.6408,
+          "p_value_episodes": 0.60355,
+          "n_seeds": 5,
+          "n_episodes": 50
+        },
+        "burned_cells": {
+          "diff": 1.896,
+          "diff_lo": -5.624999999999999,
+          "diff_hi": 10.216699999999989,
+          "p_value": 0.6408,
+          "p_value_episodes": 0.60355,
+          "n_seeds": 5,
+          "n_episodes": 50
+        },
+        "peak_fire_cells": {
+          "diff": -0.116,
+          "diff_lo": -1.828,
+          "diff_hi": 1.7480999999999984,
+          "p_value": 0.8892,
+          "p_value_episodes": 0.8995,
+          "n_seeds": 5,
+          "n_episodes": 50
+        },
+        "contained": {
+          "diff": 0.0,
+          "diff_lo": 0.0,
+          "diff_hi": 0.0,
+          "p_value": 1.0,
+          "p_value_episodes": 1.0,
+          "n_seeds": 5,
+          "n_episodes": 50
+        },
+        "return": {
+          "diff": -0.22324800000000014,
+          "diff_lo": -1.0995228000000006,
+          "diff_hi": 0.5561791999999992,
+          "p_value": 0.596,
+          "p_value_episodes": 0.54915,
+          "n_seeds": 5,
+          "n_episodes": 50
+        }
+      },
+      "nearest-fire rule (from observations)": {
+        "forest_saved_pct": {
+          "diff": 1.5015625,
+          "diff_lo": -1.4782031249999998,
+          "diff_hi": 4.429843749999998,
+          "p_value": 0.2936,
+          "p_value_episodes": 0.2816,
+          "n_seeds": 5,
+          "n_episodes": 50
+        },
+        "burned_cells": {
+          "diff": -3.844,
+          "diff_lo": -11.340399999999999,
+          "diff_hi": 3.7841999999999967,
+          "p_value": 0.2936,
+          "p_value_episodes": 0.2816,
+          "n_seeds": 5,
+          "n_episodes": 50
+        },
+        "peak_fire_cells": {
+          "diff": -1.296,
+          "diff_lo": -2.884,
+          "diff_hi": 0.26009999999999855,
+          "p_value": 0.1064,
+          "p_value_episodes": 0.0937,
+          "n_seeds": 5,
+          "n_episodes": 50
+        },
+        "contained": {
+          "diff": 0.0,
+          "diff_lo": 0.0,
+          "diff_hi": 0.0,
+          "p_value": 1.0,
+          "p_value_episodes": 1.0,
+          "n_seeds": 5,
+          "n_episodes": 50
+        },
+        "return": {
+          "diff": 0.3607519999999998,
+          "diff_lo": -0.4368351999999999,
+          "diff_hi": 1.1335287999999988,
+          "p_value": 0.3456,
+          "p_value_episodes": 0.31855,
+          "n_seeds": 5,
+          "n_episodes": 50
+        }
+      }
+    }
+  }
+}
