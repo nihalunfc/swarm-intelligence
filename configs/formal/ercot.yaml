@@ -17,7 +17,11 @@ env:
   round_trip_efficiency: 0.90
   episode_hours: 168
   eval_episode_hours: null
-  rule_params: {}
+  rule_params:                 # tuned on the validation year: results/formal/tuning-formal-ercot.md
+    threshold: {band: 2.0}
+    proportional: {gain: 0.5}
+    time_of_day: {start: 14, length: 5}
+    mpc: {forecast: ridge}
 agent:
   mixer: vdn
   hidden: [128, 128]

@@ -151,5 +151,14 @@ Recorded before the first experiment run:
   that version is not used.
 - 2026-12-09. "Cut over the 50 highest-load hours" is computed within each monthly test episode (the 50
   highest hours of that month), since episodes are months.
+- 2026-12-09, found while checking the new data, before any wave 2 run: the NSRDB weather in the first
+  paper's 2020 sample (`apps/energy/data/sample/ercot_nrel_2020.csv`) is stamped in UTC while the load is
+  in Central time, so its weather inputs lag the load by about 6 hours (solar radiation peaks at 18:00 in
+  the file). The load itself matches the ERCOT archive exactly. Open-Meteo weather (this study) is aligned
+  to local time. H3 therefore also measures what that misalignment did; the ablation base (H7) keeps the
+  sample as published, so its weather ablation removes misaligned inputs.
+- 2026-12-09. Tuned settings at the edge of the pre-registered grids (threshold band 2.0, proportional
+  gain 0.5, time-of-day start 14:00 on ERCOT) are kept as chosen; the grids are not widened after seeing
+  validation scores.
 - 2026-12-09. The large-forest swarm (H6) at "6 drones" plays a 48×48 forest with 2 ignitions, because the
   forest never shrinks below its training size (`apps/wildfire/scaled_env_cfg`).

@@ -9,42 +9,16 @@
 # `swarm train --set`), extras (optional dependency groups), scale / scale_set (a `swarm scale`
 # study after training) and post (a shell command after training; $RUN is the trained run's folder).
 #
-# Formal study, wave 1 (2026-12-09): see docs/formal-study/PREREGISTRATION.md. Wave 2 (ERCOT,
-# Ontario, 2020 weather check) follows once the open datasets are built.
+# Formal study (docs/formal-study/PREREGISTRATION.md). Wave 1 (run 48236478023): ablations, wildfire
+# residual/hybrid/large-forest, seed top-ups. Wave 2 (below): multi-year grids and the 2020 weather check.
 branch: claude/project-thread-2z2z8j
-robustness:
-  - {label: formal-wildfire-residual}
+robustness: []
 experiments:
-  # H7: ablations of the 2020 grid swarm with the forecast flat level (5 seeds each).
-  - {config: configs/formal/energy-2020-forecast.yaml, label: formal-2020}
-  - {config: configs/formal/energy-2020-forecast.yaml, label: formal-2020-independent, set: [agent.mixer=independent]}
-  - {config: configs/formal/energy-2020-forecast.yaml, label: formal-2020-agent-id, set: [agent.agent_id=true]}
-  - {config: configs/formal/energy-2020-forecast.yaml, label: formal-2020-no-weather, set: ["env.drop_features=[weather]"]}
-  - {config: configs/formal/energy-2020-forecast.yaml, label: formal-2020-no-calendar, set: ["env.drop_features=[calendar]"]}
-  - {config: configs/formal/energy-2020-forecast.yaml, label: formal-2020-no-swarm-soc, set: ["env.drop_features=[swarm_soc]"]}
-  - {config: configs/formal/energy-2020-forecast.yaml, label: formal-2020-small-net, set: ["agent.hidden=[64]"]}
-  - {config: configs/formal/energy-2020-forecast.yaml, label: formal-2020-large-net, set: ["agent.hidden=[256,256]"]}
-  - {config: configs/formal/energy-2020-forecast.yaml, label: formal-2020-own-reward,
-     set: [env.reward_mode=individual, agent.mixer=independent]}
-  # H5: residual swarm, 5 fresh seeds, re-tested under sensor noise next to the rule from observations.
-  - {config: configs/wildfire-residual.yaml, label: formal-wildfire-residual}
-  # H5/H6: rule-led gated hybrid (6-drone training), 5 seeds, gate validated at 6 and 100 drones.
-  - {config: configs/wildfire-hybrid.yaml, label: formal-wildfire-hybrid,
-     post: 'python experiments/wildfire_hybrid_scale.py --family "hybrid=$RUN" --val-sizes 100 --sizes 6 24 100 1000 --noise 0 0.1 0.3 --obs-rule --episodes 10 --workers 4 --out "$RUN/hybrid-scale"'}
-  # H6: the same hybrid trained on a large forest with many fronts; gate validated at 100 and 1,000 drones.
-  - {config: configs/formal/wildfire-large.yaml, label: formal-wildfire-large,
-     post: 'python experiments/wildfire_hybrid_scale.py --family "large-forest hybrid=$RUN" --val-sizes 100 1000 --sizes 6 24 100 1000 --noise 0 0.1 0.3 --obs-rule --episodes 10 --workers 4 --out "$RUN/hybrid-scale"'}
-  # Seeds 3 and 4 for every variant in the paper that had 3 seeds (no other change).
-  - {config: configs/wildfire.yaml, label: wildfire, seeds: [3, 4]}
-  - {config: configs/wildfire.yaml, label: wildfire-mappo, seeds: [3, 4],
-     set: [algo=mappo, ppo.lr=0.0003, ppo.rollout=128, ppo.epochs=4, ppo.minibatches=4, ppo.entropy=0.01]}
-  - {config: configs/wildfire-targets.yaml, label: wildfire-targets, seeds: [3, 4]}
-  - {config: configs/wildfire-imitate.yaml, label: wildfire-imitate-messages, seeds: [3, 4],
-     set: [agent.comm.enabled=true, agent.comm.dim=64]}
-  - {config: configs/wildfire-imitate.yaml, label: wildfire-imitate-qmix, seeds: [3, 4], set: [agent.mixer=qmix]}
-  - {config: configs/wildfire-imitate.yaml, label: wildfire-imitate-pads, seeds: [3, 4],
-     set: [env.scale_pads=true], scale: [6, 24, 100, 1000]}
-  - {config: configs/wildfire-scale.yaml, label: wildfire-scale, seeds: [3, 4], scale: [6, 24, 100, 1000]}
-  - {config: configs/citylearn.yaml, label: citylearn, seeds: [3, 4], extras: [citylearn]}
-  - {config: configs/vmas-navigation.yaml, label: vmas-navigation, seeds: [3, 4], extras: [vmas]}
-  - {config: configs/vmas-navigation.yaml, label: vmas-navigation-mappo, seeds: [3, 4], extras: [vmas], set: [algo=mappo]}
+  # H1: ERCOT COAST 2018-2024, forecast flat level, tuned rules (10 seeds).
+  - {config: configs/formal/ercot.yaml, label: formal-ercot, seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]}
+  # H4: the same with the oracle flat level (5 seeds).
+  - {config: configs/formal/ercot-oracle.yaml, label: formal-ercot-oracle}
+  # H2: Ontario 2015-2025, 1,217 MW / 4 h fleet (10 seeds).
+  - {config: configs/formal/ontario.yaml, label: formal-ontario, seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]}
+  # H3: the first paper's 2020 run with ERCOT archive load and Open-Meteo weather (10 seeds).
+  - {config: configs/formal/energy-2020-openmeteo.yaml, label: formal-2020-openmeteo, seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]}
