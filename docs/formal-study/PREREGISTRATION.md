@@ -61,14 +61,16 @@ batteries × 101.4 MW / 405.7 MWh (1,217 MW / 4 h, IESO's expected storage in se
 
 **Flat level.** Primary analysis: each day's flat level is a *day-ahead forecast* of that day's mean load,
 made from data available at midnight (ridge regression on the previous day's mean, the mean 7 days earlier,
-day of week and that day's mean temperature, fitted on the training split only). The old oracle level (the
+day of week and that day's mean temperature and its square, fitted on the training split only). The old oracle level (the
 true daily mean) is kept as a secondary analysis so the effect of removing it is visible.
 
 **Learned swarm.** The engine's VDN agent with shared weights, as in `configs/energy.yaml`, with
 `train.total_steps` = 300,000 for the multi-year runs. Checkpoints are chosen on validation return.
 10 training seeds (0–9).
 
-**Baselines, each tuned on the validation year only** (grid search, best mean daily peak cut + spread cut):
+**Baselines, each tuned on the validation split only.** Grid search; score = spread cut (%) + 100 × mean
+daily peak cut / fleet power (MW), averaged over the validation episodes
+(`experiments/formal/tune_baselines.py`):
 
 | Baseline | Settings searched |
 | :-- | :-- |
@@ -78,8 +80,10 @@ true daily mean) is kept as a secondary analysis so the effect of removing it is
 | MPC, 24 h horizon | forecast ∈ {same hour yesterday, ridge forecast} |
 | Perfect-foresight LP/QP | none (upper bounds, not controllers) |
 
-The ridge hourly forecast uses the load 24 h and 168 h earlier, hour of day, day of week and temperature,
-fitted on the training split.
+The ridge hourly forecast uses the load 24 h and 168 h earlier, hour of day, day of week, temperature and its
+square, fitted on the training split.
+
+H4 (oracle flat level, ERCOT) uses 5 seeds; H3 (2020 replication) uses 10, as the original run.
 
 ## 4. Hypotheses and tests
 
@@ -137,4 +141,15 @@ Results that were not pre-registered are labelled exploratory.
 
 ## Deviations
 
-None yet.
+Recorded before the first experiment run:
+
+- 2026-12-09. The rule from observations (section 5) was checked at σ = 0 on 200 development fires (seeds
+  20,000+, never used for any reported number): difference to the nearest-fire rule +0.06 points
+  [−2.2, +2.3]. On 50 test fires the difference was −2.2 points; single fires vary by up to ±35 points
+  because the two rules draw different random tie-breaks, so 50 fires cannot resolve 1 point. While
+  building it, a first version (without the in-view tie-break) was also run once under noise on test fires;
+  that version is not used.
+- 2026-12-09. "Cut over the 50 highest-load hours" is computed within each monthly test episode (the 50
+  highest hours of that month), since episodes are months.
+- 2026-12-09. The large-forest swarm (H6) at "6 drones" plays a 48×48 forest with 2 ignitions, because the
+  forest never shrinks below its training size (`apps/wildfire/scaled_env_cfg`).

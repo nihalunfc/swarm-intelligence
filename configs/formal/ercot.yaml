@@ -1,0 +1,43 @@
+# Formal study, H1: battery swarm on ERCOT COAST 2018-2024 (docs/formal-study/PREREGISTRATION.md).
+# Train 2018-2021, validate 2022 (checkpoints and rule settings), test 2023-2024 as 24 monthly episodes.
+# The flat level is a day-ahead forecast (no future information). rule_params come from
+# experiments/formal/tune_baselines.py on the validation year (results/formal/tuning-ercot.md).
+app: energy
+label: formal-ercot
+seed: 0
+env:
+  data_path: apps/energy/data/open/ercot_coast.csv
+  val_start: "2022-01-01"
+  test_start: "2023-01-01"
+  target_mode: forecast
+  eval_segments: month
+  n_agents: 10
+  capacity_mwh: 400
+  max_rate_mw: 100
+  round_trip_efficiency: 0.90
+  episode_hours: 168
+  eval_episode_hours: null
+  rule_params: {}
+agent:
+  mixer: vdn
+  hidden: [128, 128]
+  lr: 0.0005
+  gamma: 0.97
+  tau: 0.01
+  agent_id: false
+train:
+  total_steps: 300000
+  n_step: 1
+  num_envs: 8
+  batch_size: 256
+  buffer_size: 100000
+  learning_starts: 2000
+  gradient_steps: 1
+  eps_start: 1.0
+  eps_end: 0.02
+  eps_fraction: 0.5
+  log_every: 20000
+  eval_every: 20000
+eval:
+  episodes: 24
+  val_episodes: 12

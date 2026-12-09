@@ -15,7 +15,8 @@ import yaml
 from swarm import aggregate
 
 KEEP = ["config.yaml", "episodes.json", "manifest.json", "results.json", "results.md",
-        "train_history.csv", "val_history.csv", "scale.json", "scale.md"]
+        "train_history.csv", "val_history.csv", "scale.json", "scale.md", "gate.json",
+        "hybrid-scale.json", "hybrid-scale.md"]
 
 
 def scale_summary(label: str, seed_dirs: list[Path]) -> str | None:
@@ -65,10 +66,12 @@ def collect(downloads: Path, results: Path) -> list[str]:
     written = []
     for label, runs in by_label.items():
         dest = results / "runs" / label
-        if dest.exists():
-            shutil.rmtree(dest)
+        # Seeds from earlier runs of the same label stay (a top-up run adds seeds 3 and 4 to 0-2);
+        # a seed that is run again is replaced.
         for seed, src in runs:
             d = dest / f"seed-{seed}"
+            if d.exists():
+                shutil.rmtree(d)
             d.mkdir(parents=True, exist_ok=True)
             for name in KEEP:
                 if (src / name).exists():

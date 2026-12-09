@@ -19,7 +19,7 @@ CHARGE, IDLE, DISCHARGE = 0, 1, 2
 _CACHE: dict = {}
 
 
-def _prepared(path, test_start, val_start=None, target_mode="oracle", test_end=None):
+def _prepared(path, test_start, val_start=None, target_mode="oracle", test_end=None, data_start=None):
     """Chronological train / validation / test frames and the training-set scaling.
 
     With ``val_start`` the months between it and ``test_start`` are a validation
@@ -29,9 +29,11 @@ def _prepared(path, test_start, val_start=None, target_mode="oracle", test_end=N
     fitted on the training split (``data.forecast_day_mean``). ``load_fc`` is the hourly
     load forecast that MPC may use (``data.forecast_hourly``).
     """
-    key = (str(path), test_start, val_start, target_mode, test_end)
+    key = (str(path), test_start, val_start, target_mode, test_end, data_start)
     if key not in _CACHE:
         df = D.load(path)
+        if data_start:
+            df = df[df.timestamp >= pd.Timestamp(data_start)].reset_index(drop=True)
         if test_end:
             df = df[df.timestamp < pd.Timestamp(test_end)].reset_index(drop=True)
         fit_end = val_start or test_start
@@ -204,7 +206,7 @@ def make_env(env_cfg: dict, split: str, seed: int) -> EnergySwarmEnv:
     cfg = dict(env_cfg)
     train, val, test, stats = _prepared(cfg.pop("data_path", None), cfg.pop("test_start", None),
                                         cfg.pop("val_start", None), cfg.pop("target_mode", "oracle"),
-                                        cfg.pop("test_end", None))
+                                        cfg.pop("test_end", None), cfg.pop("data_start", None))
     segments = cfg.pop("eval_segments", None)
     if split != "train":
         cfg["segments"] = segments
