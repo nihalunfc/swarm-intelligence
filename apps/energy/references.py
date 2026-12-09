@@ -14,7 +14,8 @@ controller achieves.
   with a linear program on a seasonal-naive forecast (the load at the same hour
   yesterday; the current hour is known, as for the rules), then dispatch the
   first hour's plan as whole batteries. This is the standard engineering
-  baseline for battery scheduling.
+  baseline for battery scheduling. With ``rule_params: {mpc: {forecast: ridge}}`` it plans on
+  the ridge regression forecast of ``data.forecast_hourly`` instead.
 """
 
 from __future__ import annotations
@@ -126,8 +127,12 @@ def mpc_policy(horizon: int = 24):
         t = env.t
         hs = np.arange(t, min(t + horizon, env.end))
         # Hour 0 is known (as for the rules); later hours use the load 24 hours earlier.
-        lag = np.where(hs - 24 >= 0, hs - 24, np.maximum(t - 1, 0))
-        forecast = env.load[lag].copy()
+        params = getattr(env, "rule_params", {}) or {}
+        if params.get("mpc", {}).get("forecast", "naive") == "ridge":
+            forecast = env.load_fc[hs].copy()  # ridge day-ahead forecast (data.forecast_hourly)
+        else:
+            lag = np.where(hs - 24 >= 0, hs - 24, np.maximum(t - 1, 0))
+            forecast = env.load[lag].copy()
         forecast[0] = env.load[t]
         cap, rate, eta = _fleet(env)
         _, c, d = _lp(forecast, env.target[hs], cap, rate, eta, float(env.energy.sum()), "l1")

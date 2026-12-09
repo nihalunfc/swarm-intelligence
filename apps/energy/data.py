@@ -77,3 +77,62 @@ def day_mean_target(df: pd.DataFrame) -> np.ndarray:
     to replace it with the Phase 2 XGBoost forecast.
     """
     return df.groupby(df.timestamp.dt.date)["load_mw"].transform("mean").to_numpy()
+
+
+# ----------------------------------------------------------------------------------------------
+# Day-ahead forecasts (formal study, docs/formal-study/PREREGISTRATION.md section 3). Both are
+# ridge regressions fitted on the training split only, with inputs known at the time of issue.
+# Weather inputs are observed reanalysis values standing in for a weather forecast (a limitation).
+
+def _ridge(X: np.ndarray, y: np.ndarray, alpha: float = 1.0):
+    mu, sd = X.mean(0), X.std(0) + 1e-9
+    Z = np.c_[np.ones(len(X)), (X - mu) / sd]
+    reg = alpha * np.eye(Z.shape[1])
+    reg[0, 0] = 0.0
+    w = np.linalg.solve(Z.T @ Z + reg, Z.T @ y)
+    return lambda Xn: np.c_[np.ones(len(Xn)), (Xn - mu) / sd] @ w
+
+
+def _onehot(v: np.ndarray, n: int) -> np.ndarray:
+    return np.eye(n)[v.astype(int)]
+
+
+def forecast_day_mean(df: pd.DataFrame, fit_end) -> np.ndarray:
+    """Each hour's flat level = a forecast, made at midnight, of that day's mean load.
+
+    Inputs per day: the previous day's mean load, the mean load 7 days earlier, day of week, and
+    that day's mean temperature and its square. Fitted on days before ``fit_end`` (training split).
+    The first 7 days fall back to the previous day's mean (or the day itself on day one).
+    """
+    day = df.timestamp.dt.normalize()
+    daily = df.groupby(day).agg(load=("load_mw", "mean"), temp=("temp_c", "mean"))
+    lag1 = daily.load.shift(1)
+    lag7 = daily.load.shift(7)
+    dow = daily.index.dayofweek.to_numpy()
+    X = np.c_[lag1, lag7, daily.temp, daily.temp ** 2, _onehot(dow, 7)]
+    ok = ~np.isnan(X).any(1)
+    fit = ok & np.asarray(daily.index < pd.Timestamp(fit_end))
+    pred = np.full(len(daily), np.nan)
+    pred[ok] = _ridge(X[fit], daily.load.to_numpy()[fit])(X[ok])
+    pred = pd.Series(pred, index=daily.index).fillna(lag1).fillna(daily.load)
+    return day.map(pred).to_numpy(float)
+
+
+def forecast_hourly(df: pd.DataFrame, fit_end) -> np.ndarray:
+    """Load forecast for every hour from data known up to 24 h earlier (for MPC).
+
+    Inputs: load 24 h and 168 h earlier, hour of day, day of week, temperature and its square.
+    Any hour up to 23 h ahead of the issue time has its 24 h lag already observed, so one array
+    serves every issue time. The first week falls back to the 24 h lag.
+    """
+    load = df.load_mw.to_numpy(float)
+    l24 = pd.Series(load).shift(24).to_numpy()
+    l168 = pd.Series(load).shift(168).to_numpy()
+    t = df.temp_c.to_numpy(float)
+    X = np.c_[l24, l168, t, t ** 2, _onehot(df.timestamp.dt.hour.to_numpy(), 24),
+              _onehot(df.timestamp.dt.dayofweek.to_numpy(), 7)]
+    ok = ~np.isnan(X).any(1)
+    fit = ok & (df.timestamp < pd.Timestamp(fit_end)).to_numpy()
+    out = np.where(np.isnan(l24), load, l24)
+    out[ok] = _ridge(X[fit], load[fit])(X[ok])
+    return out

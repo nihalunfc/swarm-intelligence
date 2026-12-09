@@ -25,7 +25,7 @@ jobs:
           python-version: "3.11"
       - run: pip install numpy pandas openpyxl xlrd
       - name: Build ERCOT COAST 2018-2024 and Ontario 2015-2025 with Open-Meteo weather
-        run: python -m apps.energy.pipeline.open_data ercot_coast ieso_ontario
+        run: python apps/energy/pipeline/open_data.py ercot_coast ieso_ontario
       - name: Commit the data
         run: |
           git config user.name "github-actions[bot]"

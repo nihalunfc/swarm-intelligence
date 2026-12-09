@@ -1,7 +1,7 @@
 """Build the multi-year grid datasets of the formal study from open sources (no API keys).
 
-    python -m apps.energy.pipeline.open_data ercot_coast   # ERCOT COAST 2018-2024 + Houston weather
-    python -m apps.energy.pipeline.open_data ieso_ontario  # Ontario Demand 2015-2025 + Toronto weather
+    python apps/energy/pipeline/open_data.py ercot_coast   # ERCOT COAST 2018-2024 + Houston weather
+    python apps/energy/pipeline/open_data.py ieso_ontario  # Ontario Demand 2015-2025 + Toronto weather
 
 Sources (see docs/formal-study/PREREGISTRATION.md, section 2):
 
