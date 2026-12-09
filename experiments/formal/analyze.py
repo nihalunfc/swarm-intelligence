@@ -299,10 +299,173 @@ def main() -> dict:
     lines = lines[:4] + ["| hypothesis | result |", "| :-- | :-- |"] + \
         [f"| {h} | {v['status']} |" for h, v in sorted(res["hypotheses"].items())] + [""] + lines[4:]
     OUT.mkdir(parents=True, exist_ok=True)
+    write_tex(res, {"hybrid": hyb, "large": large})
     (OUT / "hypotheses.md").write_text("\n".join(lines) + "\n")
     (OUT / "hypotheses.json").write_text(json.dumps(res, indent=1, default=lambda o: str(o)) + "\n")
     print("\n".join(lines))
     return res
+
+
+# ----------------------------------------------------------------------------------------- LaTeX
+
+STATEMENTS = {
+    "H1": "ERCOT 2023--2024: swarm beats the best tuned baseline on both primary metrics",
+    "H2": "Ontario 2024--2025: swarm beats the best tuned baseline on both primary metrics",
+    "H3": "2020 with aligned (Open-Meteo) weather: spread cut within $\\pm$1 point of 10.8\\%",
+    "H4": "Effect of the oracle flat level (estimate only)",
+    "H5": "Under equal sensor noise, no learned swarm is better than the rule",
+    "H6": "Large-forest gated hybrid beats the rule at 1{,}000 drones",
+    "H7": "Each ablation lowers the 2020 swarm's spread cut (reported per ablation)",
+}
+TEX_POL = {SWARM: "Swarm (VDN, trained)", "no battery": "No battery", "threshold rule": "Threshold rule",
+           "proportional rule": "Proportional rule", "time-of-day rule": "Time-of-day rule",
+           "MPC (24 h forecast)": "MPC, 24\\,h", "optimum: min peak (perfect foresight)": "Bound: min peak",
+           "optimum: flattest (perfect foresight)": "Bound: flattest"}
+
+
+def _t(m, lo, hi, d=1):
+    return f"{m:.{d}f} [{lo:.{d}f}, {hi:.{d}f}]"
+
+
+def _tp(p):
+    return "$<$0.001" if p < 0.001 else f"{p:.3f}"
+
+
+def _table(name: str, caption: str, label: str, cols: str, head: str, rows: list[str], small=True) -> None:
+    body = ["\\begin{table}[t]", "\\centering", "\\small" if small else "", f"\\caption{{{caption}}}",
+            f"\\label{{{label}}}", f"\\begin{{tabular}}{{{cols}}}", "\\toprule", head + " \\\\", "\\midrule",
+            *[r + " \\\\" for r in rows], "\\bottomrule", "\\end{tabular}", "\\end{table}", ""]
+    (OUT / "tex").mkdir(parents=True, exist_ok=True)
+    (OUT / "tex" / f"{name}.tex").write_text("\n".join(b for b in body if b != ""))
+
+
+def write_static_tex() -> None:
+    """Datasets, tuned settings, sensitivity and compute tables (inputs that are not hypothesis tests)."""
+    open_dir = REPO / "apps" / "energy" / "data" / "open"
+    rows = []
+    for region, name, src in (("ercot_coast", "ERCOT COAST load + Houston weather", "ERCOT archives; Open-Meteo"),
+                              ("ieso_ontario", "Ontario Demand + Toronto weather", "IESO reports; Open-Meteo")):
+        f = open_dir / f"{region}.json"
+        if f.exists():
+            d = json.loads(f.read_text())
+            rows.append(f"{name} & {d['first'][:4]}--{d['last'][:4]} & {d['rows']:,} & {d['missing_load_hours']} & "
+                        f"{d['load_mw_mean']:,.0f} / {d['load_mw_max']:,.0f} & {src}".replace(",", "{,}")
+                        .replace("{,} Open", ", Open").replace("archives{,}", "archives,").replace("reports{,}", "reports,"))
+    rows.append("ERCOT COAST + NSRDB (first paper) & 2020 & 8{,}784 & 0 & -- & ERCOT; NREL NSRDB (UTC-stamped)")
+    _table("formal-datasets", "Grid datasets. Load is hourly, start-of-hour, local clock of the operator; weather is "
+           "ERA5-based reanalysis from Open-Meteo (CC BY 4.0). Missing hours are before interpolation.",
+           "tab:datasets", "p{4.3cm}lrrrp{3.2cm}", "Dataset & Years & Hours & Missing & Mean / max MW & Sources", rows)
+    rows = []
+    for label, name in (("formal-ercot", "ERCOT"), ("formal-ontario", "Ontario"), ("formal-2020", "ERCOT 2020")):
+        f = OUT / f"tuning-{label}.json"
+        if not f.exists():
+            continue
+        t = json.loads(f.read_text())
+        for rule, v in t["rules"].items():
+            prm = ", ".join(f"{k}={val}" for k, val in v["best"]["params"].items())
+            best = " (best)" if rule == t["best_baseline"] else ""
+            rows.append(f"{name} & {TEX_POL.get(rule, rule)}{best} & {prm} & {v['best']['spread_cut_pct']:.1f} & "
+                        f"{v['best']['daily_peak_cut_mw']:.0f}")
+    if rows:
+        _table("formal-tuning", "Rule settings chosen on the validation split only (grids fixed in the "
+               "pre-registration) and their validation scores: spread cut (\\%) and mean daily peak cut (MW).",
+               "tab:tuning", "llp{3.6cm}rr", "Grid & Rule & Chosen setting & Spread & Daily peak", rows)
+    rows = []
+    for region in ("ercot", "ontario"):
+        f = REPO / "results" / f"robustness-formal-{region}.json"
+        if not f.exists():
+            continue
+        d = json.loads(f.read_text())
+        for sc in d["scenarios"]:
+            for pol in (SWARM, "time-of-day rule", "proportional rule", "MPC (24 h forecast)"):
+                rows_ = sc["policies"].get(pol)
+                if not rows_:
+                    continue
+                sp = np.array([[e["std_reduction_pct"] for e in seed] for seed in rows_], float)
+                pk = np.array([[e["daily_peak_cut_mw"] for e in seed] for seed in rows_], float)
+                rows.append(f"{region.upper() if region == 'ercot' else 'Ontario'} & {sc['name']} & "
+                            f"{TEX_POL.get(pol, pol)} & {sp.mean():.1f} & {pk.mean():.0f}")
+    if rows:
+        _table("formal-sensitivity", "Sensitivity of the trained grid swarms to fleet size and battery duration, "
+               "without retraining; rules keep their tuned settings. Means over seeds and test months.",
+               "tab:sensitivity", "llp{3.2cm}rr", "Grid & Fleet & Policy & Spread cut & Daily peak cut", rows)
+    f = OUT / "compute.json"
+    if f.exists():
+        d = json.loads(f.read_text())
+        rows = [f"{k.replace('_', '-')} & {v['jobs']} & {v['job_minutes']:.0f} & "
+                f"{(v['train_minutes_per_seed'] or 0):.1f}" for k, v in sorted(d["by_label"].items())
+                if k not in ("plan", "collect")]
+        rows.append(f"\\midrule Total & & {d['total_job_minutes']:,.0f} & ".replace(",", "{,}"))
+        _table("formal-compute", "Compute of the formal study on GitHub-hosted runners (4 vCPU, no GPU): jobs, "
+               "job-minutes including installation, and training minutes per seed.", "tab:compute-formal",
+               "lrrr", "Experiment & Jobs & Job-minutes & Train min/seed", rows)
+
+
+def write_tex(res: dict, cells: dict) -> None:
+    write_static_tex()
+    H = res["hypotheses"]
+    rows = []
+    for h in sorted(STATEMENTS):
+        st = H.get(h, {}).get("status", "pending")
+        rows.append(f"{h} & {STATEMENTS[h]} & {st}")
+    _table("formal-hypotheses", "Pre-registered hypotheses and outcomes. Pass/fail follows the rule fixed in advance "
+           "(Holm-adjusted $p<0.05$ within each family where a claim of superiority is made).", "tab:hypotheses",
+           "lp{10.4cm}l", "& Hypothesis & Result", rows)
+    for h, name in (("H1", "ercot"), ("H2", "ontario")):
+        g = H.get(h, {}).get("grid")
+        if not g:
+            continue
+        rows = []
+        for p, ms in g["policies"].items():
+            if p == "no battery":
+                continue
+            nm = TEX_POL.get(p, p) + (" (best on validation)" if p == g["best_baseline"] else "")
+            rows.append(nm + " & " + " & ".join(_t(*ms[m]) if m in ms else "--" for m in
+                                                ("std_reduction_pct", "daily_peak_cut_mw", "top50_cut_mw", "cycles")))
+        tests = res["families"]["F1" if h == "H1" else "F2"]
+        diff = "; ".join(f"{'spread' if 'std' in t['test'] else 'daily peak'} "
+                         f"{t['diff']:+.2f} [{t['diff_lo']:+.2f}, {t['diff_hi']:+.2f}], Holm $p$={_tp(t['p_holm'])}"
+                         for t in tests)
+        region = "ERCOT COAST, test 2023--2024" if h == "H1" else "Ontario, test 2024--2025"
+        _table(f"formal-{name}", f"{region}: {g['seeds']} training seeds, {g['episodes']} monthly test episodes. "
+               "Spread cut (\\%), mean daily peak cut (MW), cut over each month's 50 highest-load hours (MW), and "
+               "full battery cycles per month. Mean [95\\% CI]. Bounds use perfect foresight. Swarm minus best baseline: "
+               f"{diff}.", f"tab:formal-{name}", "lrrrr",
+               "Policy & Spread cut & Daily peak cut & Top-50 h cut & Cycles", rows)
+    f4 = res["families"].get("F4")
+    if f4:
+        rows = [f"{t['test'].replace('[', '{[}').replace(']', '{]}')} & {t['diff']:+.2f} [{t['diff_lo']:+.2f}, "
+                f"{t['diff_hi']:+.2f}] & {_tp(t['p_value'])} & {_tp(t['p_holm'])}" for t in f4]
+        full = H["H7"]["full_model"]
+        _table("formal-ablations", f"Ablations of the 2020 grid swarm (forecast flat level, 5 seeds each): change in "
+               f"spread cut against the full model ({_t(*full, 2)}\\%). Holm within the family.", "tab:ablations",
+               "lrrr", "Ablation & Difference (points) & $p$ & $p$ (Holm)", rows)
+    f3 = res["families"].get("F3")
+    if f3:
+        rows = [f"{t['test'].replace('H5 ', '').replace('H6 ', '')} & {t['diff']:+.1f} [{t['diff_lo']:+.1f}, "
+                f"{t['diff_hi']:+.1f}] & {_tp(t['p_value'])} & {_tp(t['p_holm'])}" for t in f3]
+        _table("formal-wildfire", "Wildfire family F3: forest saved, learned swarm minus rule (points), paired on the "
+               "same fires. H5 tests use the rule computed from the drones' own noisy inputs.", "tab:formal-wildfire",
+               "p{8.2cm}rrr", "Comparison & Difference & $p$ & $p$ (Holm)", rows)
+    for key, title in (("hybrid", "6-drone-trained hybrid"), ("large", "large-forest-trained hybrid")):
+        c = cells.get(key)
+        if not c:
+            continue
+        sizes = sorted({k[2] for k in c})
+        rows = []
+        for pol, gate, label in (("rule", "-", "Nearest-fire rule (true state)"),
+                                 ("obsrule", "-", "Rule from observations"),
+                                 ("swarm", "on", "Hybrid, gate on"), ("swarm", "off", "Hybrid, gate off")):
+            for noise in sorted({k[3] for k in c}):
+                r = [c.get((pol, gate, n, noise)) for n in sizes]
+                if all(v is None for v in r):
+                    continue
+                rows.append(f"{label} & {noise:g} & " + " & ".join(f"{np.mean(v):.1f}" if v is not None else "--"
+                                                                  for v in r))
+        _table(f"formal-scale-{key}", f"Forest saved (\\%) by swarm size and sensor noise $\\sigma$, {title} "
+               "(5 seeds, 10 unseen fires per size; means).", f"tab:formal-scale-{key}", "llrrrr" if len(sizes) == 4
+               else "ll" + "r" * len(sizes), "Policy & $\\sigma$ & " + " & ".join(f"{n:,}".replace(",", "{,}")
+                                                                            for n in sizes), rows)
 
 
 if __name__ == "__main__":

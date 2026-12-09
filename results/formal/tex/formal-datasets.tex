@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Grid datasets. Load is hourly, start-of-hour, local clock of the operator; weather is ERA5-based reanalysis from Open-Meteo (CC BY 4.0). Missing hours are before interpolation.}
+\label{tab:datasets}
+\begin{tabular}{p{4.3cm}lrrrp{3.2cm}}
+\toprule
+Dataset & Years & Hours & Missing & Mean / max MW & Sources \\
+\midrule
+ERCOT COAST load + Houston weather & 2018--2024 & 61{,}368 & 0 & 13{,}038 / 23{,}963 & ERCOT archives; Open-Meteo \\
+Ontario Demand + Toronto weather & 2015--2025 & 96{,}432 & 0 & 15{,}611 / 24{,}862 & IESO reports; Open-Meteo \\
+ERCOT COAST + NSRDB (first paper) & 2020 & 8{,}784 & 0 & -- & ERCOT; NREL NSRDB (UTC-stamped) \\
+\bottomrule
+\end{tabular}
+\end{table}

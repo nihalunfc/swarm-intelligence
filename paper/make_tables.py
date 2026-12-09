@@ -383,13 +383,28 @@ def scale_data() -> str:
     return "\n".join(lines) + "\n"
 
 
+FORMAL_TABLES = ["formal-hypotheses", "formal-ercot", "formal-ontario", "formal-ablations", "formal-wildfire",
+                 "formal-scale-hybrid", "formal-scale-large", "formal-tuning", "formal-sensitivity", "formal-compute",
+                 "formal-datasets"]
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for name, (kind, spec) in SPECS.items():
         (OUT / f"{name}.tex").write_text(kind(spec))
     (OUT.parent / "figures").mkdir(exist_ok=True)
     (OUT.parent / "figures" / "scale.dat").write_text(scale_data())
-    print(f"wrote {len(SPECS)} tables to {OUT.relative_to(ROOT)} and figures/scale.dat")
+    # Formal-study tables are written by experiments/formal/analyze.py (it needs numpy, so CI runs it
+    # beforehand and commits results/formal/tex/); copy them, with a placeholder for any still missing.
+    formal = sorted((RESULTS / "formal" / "tex").glob("*.tex"))
+    for f in formal:
+        (OUT / f.name).write_text(f.read_text())
+    for name in FORMAL_TABLES:
+        if not (OUT / f"{name}.tex").exists():
+            warn(f"missing results/formal/tex/{name}.tex")
+            (OUT / f"{name}.tex").write_text("\\begin{center}\\fbox{Table " + name + " pending}\\end{center}\n")
+    print(f"wrote {len(SPECS)} tables and copied {len(formal)} formal-study tables to {OUT.relative_to(ROOT)} "
+          "and figures/scale.dat")
 
 
 if __name__ == "__main__":
