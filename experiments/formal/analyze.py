@@ -476,6 +476,14 @@ def write_tex(res: dict, cells: dict) -> None:
         _table("formal-wildfire", "Wildfire family F3: forest saved, learned swarm minus rule (points), paired on the "
                "same fires. H5 tests use the rule computed from the drones' own noisy inputs.", "tab:formal-wildfire",
                "p{8.2cm}rrr", "Comparison & Difference & $p$ & $p$ (Holm)", rows)
+    sf = res.get("exploratory_sensor_fair")
+    if sf:
+        rows = [f"{t['test']} & {t['seeds']} & {_t(*t['swarm'])} & {_t(*t['rule'])} & "
+                f"{t['diff']:+.1f} [{t['diff_lo']:+.1f}, {t['diff_hi']:+.1f}] & {_tp(t['p_value'])}" for t in sf]
+        _table("formal-sensor-fair", "Exploratory, not pre-registered: learned swarms without rule input against the "
+               "nearest-fire rule computed from the same noisy observations (6 drones, 50 test fires, same noise draws). "
+               "Forest saved (\\%), mean [95\\% CI]; difference in points. Unadjusted $p$.", "tab:sensor-fair",
+               "p{6.2cm}rrrrr", "Comparison & Seeds & Swarm & Rule & Difference & $p$", rows)
     for key, title in (("hybrid", "6-drone-trained hybrid"), ("large", "large-forest-trained hybrid")):
         c = cells.get(key)
         if not c:

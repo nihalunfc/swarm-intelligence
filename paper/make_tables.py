@@ -263,14 +263,14 @@ SPECS = {
               ("Lower bound (perfect foresight)", "hotel-housekeeping.md",
                "lower bound (perfect foresight, no elevator time)")])),
     "wildfire": (compose, dict(
-        caption="Wildfire: 6 drones, $16\\times16$ forest, 50 unseen fires. Seeds: 5 for imitation then RL, 3 otherwise. "
+        caption="Wildfire: 6 drones, $16\\times16$ forest, 50 unseen fires, 5 training seeds per method. "
                 "Last column: paired difference in forest saved from the nearest-fire rule in the same run. "
                 "The target-choice rows use a different action space (drones pick which fire to fight), "
                 "whose nearest-fire rule saves 88.9\\%.",
         label="tab:wildfire", wide=True,
         cols=[("forest_saved_pct", "Forest saved (\\%)"), ("peak_fire_cells", "Peak burning cells")],
         vs=("nearest-fire rule", "forest_saved_pct", "vs nearest-fire (pts)"),
-        rows=[("Residual swarm (ours)", "wildfire-residual.md", SWARM),
+        rows=[("Residual swarm (ours)", "formal-wildfire-residual.md", SWARM),
               ("Imitation, then RL", "wildfire-imitate.md", SWARM),
               ("Imitation, then RL, QMIX", "wildfire-imitate-qmix.md", SWARM),
               ("Imitation, then RL, multi-pad", "wildfire-imitate-pads.md", SWARM),
@@ -281,6 +281,8 @@ SPECS = {
               "---",
               ("Target choice: spread rule", "wildfire-targets.md", "spread rule"),
               ("Nearest-fire rule", "wildfire-imitate.md", "nearest-fire rule"),
+              ("Nearest-fire rule from observations", "formal-wildfire-residual.md",
+               "nearest-fire rule (from observations)"),
               ("Random", "wildfire-imitate.md", "random"),
               ("No drones", "wildfire-imitate.md", "no drones")])),
     "hotel-energy": (select, dict(
@@ -306,13 +308,13 @@ SPECS = {
         rename={"swarm auction": "Relocation auction", "optimal plan (reference)": "Optimum (MILP)"})),
     "citylearn": (select, dict(
         src="citylearn.md",
-        caption="CityLearn Challenge 2022 (17 homes, Oct--Dec test), 3 seeds. Scores are normalised so that "
+        caption="CityLearn Challenge 2022 (17 homes, Oct--Dec test), 5 seeds. Scores are normalised so that "
                 "no battery control is 1.0; lower is better.",
         label="tab:citylearn",
         cols=[("policy", "Policy"), ("score", "Score"), ("cost_total", "Cost"), ("daily_peak_average", "Daily peak")],
         rename={SWARM: "Swarm (VDN)"})),
     "vmas": (compose, dict(
-        caption="VMAS navigation, 4 robots, 50 test episodes, 3 seeds.",
+        caption="VMAS navigation, 4 robots, 50 test episodes, 5 seeds.",
         label="tab:vmas",
         cols=[("success", "Goals reached"), ("collisions", "Collisions")],
         rows=[("Swarm (VDN DQN)", "vmas-navigation.md", SWARM),
@@ -339,14 +341,18 @@ SPECS = {
               ("Floor order", "robustness-hotel-housekeeping.md", "floor order")])),
     "robust-wildfire": (grid, dict(
         caption="Wildfire robustness: forest saved (\\%) when drones fail, under Gaussian observation noise, and on "
-                "unseen conditions. Noise is added to the agents' observations; the nearest-fire rule reads the true state.",
+                "unseen conditions. No policy is retrained. Noise is added to the agents' observations; the nearest-fire rule "
+                "reads the true state, the rule from observations reads the same noisy inputs. Seeds: 5 for the residual "
+                "swarm and imitation, 3 for RL from scratch and MAPPO (models of the first version).",
         label="tab:robust-wildfire", metric="forest_saved_pct", wide=True,
         cols=WF_ROB_COLS,
-        rows=[("Residual swarm", "robustness-wildfire-residual.md", SWARM),
+        rows=[("Residual swarm", "robustness-formal-wildfire-residual.md", SWARM),
               ("Imitation, then RL", "robustness-wildfire-imitate.md", SWARM),
               ("RL from scratch", "robustness-wildfire.md", SWARM),
               ("MAPPO", "robustness-wildfire-mappo.md", SWARM),
               ("Nearest-fire rule", "robustness-wildfire-imitate.md", "nearest-fire rule"),
+              ("Rule from observations", "robustness-formal-wildfire-residual.md",
+               "nearest-fire rule (from observations)"),
               ("Target choice: spread rule", "robustness-wildfire-targets.md", "spread rule")])),
     "scale-wildfire": (grid, dict(
         caption="Wildfire scale: forest saved (\\%) with launch pads tiling the forest. Each model runs unchanged at "
@@ -383,7 +389,7 @@ def scale_data() -> str:
     return "\n".join(lines) + "\n"
 
 
-FORMAL_TABLES = ["formal-hypotheses", "formal-ercot", "formal-ontario", "formal-ablations", "formal-wildfire",
+FORMAL_TABLES = ["formal-hypotheses", "formal-ercot", "formal-ontario", "formal-ablations", "formal-wildfire", "formal-sensor-fair",
                  "formal-scale-hybrid", "formal-scale-large", "formal-tuning", "formal-sensitivity", "formal-compute",
                  "formal-datasets"]
 
