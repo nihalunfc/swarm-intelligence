@@ -162,3 +162,15 @@ Recorded before the first experiment run:
   validation scores.
 - 2026-12-09. The large-forest swarm (H6) at "6 drones" plays a 48×48 forest with 2 ignitions, because the
   forest never shrinks below its training size (`apps/wildfire/scaled_env_cfg`).
+
+Recorded after the wave 1 results (wildfire and ablations):
+
+- 2026-12-09. **H5 design flaw found after the run.** The residual and hybrid swarms receive the rule's
+  suggested move as an input, and that suggestion is computed from the true state before sensor noise is
+  added (`ResidualEnv._suggest` reads the inner environment). Under noise they therefore keep a clean copy
+  of the rule, while the rule they are compared with reads noisy sensors. The H5 result as specified is
+  reported unchanged (it fails), but it does not measure what it was meant to. A sensor-fair comparison of
+  the learned swarms that have no rule access (DQN, imitation, MAPPO) against the rule from observations is
+  added and labelled **exploratory, not pre-registered** (`results/formal/hypotheses.md`).
+- 2026-12-09. H6 fails because the large-forest hybrid's best checkpoint was its imitation copy and
+  validation chose an infinite gate margin, so the swarm plays the rule at every size. Reported as is.

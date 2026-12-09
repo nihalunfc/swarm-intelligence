@@ -270,6 +270,35 @@ def main() -> dict:
         res["hypotheses"].setdefault(h, {"status": "pending"})
     lines += notes
 
+    # ---- Exploratory (not pre-registered): learned swarms that do NOT see the rule's suggestion.
+    # The residual and hybrid swarms receive the rule's suggestion computed from the true state, so under
+    # sensor noise they keep a noise-free copy of the rule; their H5 comparison is not sensor-fair.
+    # Plain DQN, imitation-then-RL and MAPPO see only their own (noisy) inputs, like the rule from
+    # observations. Same 50 test fires and the same noise draws for every policy.
+    if rob:
+        expl = []
+        for label, name in (("wildfire", "DQN from scratch"), ("wildfire-imitate", "imitation, then RL"),
+                            ("wildfire-mappo", "MAPPO")):
+            other = robustness_cells(label)
+            if not other:
+                continue
+            for noise in ("normal", "sensor noise 0.1", "sensor noise 0.3"):
+                sw, rl = other.get((SWARM, noise)), rob.get(("nearest-fire rule (from observations)", noise))
+                if sw is not None and rl is not None and sw.shape[1] == rl.shape[1]:
+                    expl.append({"test": f"{name} - rule from observations, {noise}", "seeds": sw.shape[0],
+                                 "swarm": ci(sw), "rule": ci(rl), **paired_test(sw, rl[0], resamples=R)})
+        if expl:
+            res["exploratory_sensor_fair"] = expl
+            lines += ["## Exploratory: sensor-fair comparison without rule access (not pre-registered)", "",
+                      "The residual and hybrid swarms of H5 read the rule's suggestion computed from the true state, "
+                      "so under noise they keep a clean copy of the rule. The learned swarms below see only their own "
+                      "noisy inputs, exactly like the rule from observations (50 test fires, same noise draws).", "",
+                      "| comparison | seeds | swarm | rule | difference | p |", "| :-- | --: | --: | --: | --: | --: |"]
+            for t in expl:
+                lines.append(f"| {t['test']} | {t['seeds']} | {fmt(*t['swarm'], 1)} | {fmt(*t['rule'], 1)} | "
+                             f"{fmt(t['diff'], t['diff_lo'], t['diff_hi'], 1)} | {fp(t['p_value'])} |")
+            lines.append("")
+
     # ---- H7 (F4)
     base = seeds("formal-2020")
     f4 = []

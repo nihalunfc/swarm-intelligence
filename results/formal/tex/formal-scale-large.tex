@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Forest saved (\%) by swarm size and sensor noise $\sigma$, large-forest-trained hybrid (5 seeds, 10 unseen fires per size; means).}
+\label{tab:formal-scale-large}
+\begin{tabular}{llrrrr}
+\toprule
+Policy & $\sigma$ & 6 & 24 & 100 & 1{,}000 \\
+\midrule
+Nearest-fire rule (true state) & 0 & 93.3 & 97.8 & 96.5 & 92.9 \\
+Rule from observations & 0 & 97.8 & 98.3 & 95.9 & 92.3 \\
+Rule from observations & 0.1 & 79.5 & 83.0 & 84.4 & 84.0 \\
+Rule from observations & 0.3 & 61.8 & 56.5 & 43.8 & 38.0 \\
+Hybrid, gate on & 0 & 93.3 & 97.8 & 96.5 & 92.9 \\
+Hybrid, gate on & 0.1 & 93.3 & 97.8 & 96.5 & 92.9 \\
+Hybrid, gate on & 0.3 & 93.3 & 97.8 & 96.5 & 92.9 \\
+Hybrid, gate off & 0 & 92.8 & 97.3 & 95.4 & 90.9 \\
+Hybrid, gate off & 0.1 & 80.0 & 81.8 & 81.1 & 78.0 \\
+Hybrid, gate off & 0.3 & 77.9 & 73.5 & 71.0 & 69.8 \\
+\bottomrule
+\end{tabular}
+\end{table}

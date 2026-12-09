@@ -1,5 +1,182 @@
 {
- "families": {},
+ "families": {
+  "F3": [
+   {
+    "test": "H5 hybrid (gate on) - rule from observations, 6 drones, noise 0.1",
+    "h": "H5",
+    "diff": 13.984375,
+    "diff_lo": 3.6328125,
+    "diff_hi": 27.578125,
+    "p_value": 0.0012,
+    "p_value_episodes": 0.02734375,
+    "n_seeds": 5,
+    "n_episodes": 10,
+    "p_holm": 0.0072
+   },
+   {
+    "test": "H5 hybrid (gate off) - rule from observations, 6 drones, noise 0.1",
+    "h": "H5",
+    "diff": 6.5078125,
+    "diff_lo": -11.695898437499999,
+    "diff_hi": 24.1015625,
+    "p_value": 0.4582,
+    "p_value_episodes": 0.373046875,
+    "n_seeds": 5,
+    "n_episodes": 10,
+    "p_holm": 0.9164
+   },
+   {
+    "test": "H5 hybrid (gate on) - rule from observations, 6 drones, noise 0.3",
+    "h": "H5",
+    "diff": 33.1640625,
+    "diff_lo": 21.8349609375,
+    "diff_hi": 44.140625,
+    "p_value": 0.0,
+    "p_value_episodes": 0.001953125,
+    "n_seeds": 5,
+    "n_episodes": 10,
+    "p_holm": 0.0
+   },
+   {
+    "test": "H5 hybrid (gate off) - rule from observations, 6 drones, noise 0.3",
+    "h": "H5",
+    "diff": 23.8828125,
+    "diff_lo": 2.1792968750000004,
+    "diff_hi": 41.2890625,
+    "p_value": 0.033,
+    "p_value_episodes": 0.005859375,
+    "n_seeds": 5,
+    "n_episodes": 10,
+    "p_holm": 0.132
+   },
+   {
+    "test": "H5 residual swarm - rule from observations, sensor noise 0.1",
+    "h": "H5",
+    "diff": 11.065625,
+    "diff_lo": 2.9468359375,
+    "diff_hi": 19.357851562500002,
+    "p_value": 0.009,
+    "p_value_episodes": 0.0013,
+    "n_seeds": 5,
+    "n_episodes": 50,
+    "p_holm": 0.045
+   },
+   {
+    "test": "H5 residual swarm - rule from observations, sensor noise 0.3",
+    "h": "H5",
+    "diff": 16.2375,
+    "diff_lo": 1.0853125000000006,
+    "diff_hi": 31.720703124999993,
+    "p_value": 0.0358,
+    "p_value_episodes": 0.0,
+    "n_seeds": 5,
+    "n_episodes": 50,
+    "p_holm": 0.132
+   },
+   {
+    "test": "H6 large-forest gated hybrid - nearest-fire rule, 1,000 drones",
+    "h": "H6",
+    "diff": 0.0,
+    "diff_lo": 0.0,
+    "diff_hi": 0.0,
+    "p_value": 1.0,
+    "p_value_episodes": 1.0,
+    "n_seeds": 5,
+    "n_episodes": 10,
+    "p_holm": 1.0
+   }
+  ],
+  "F4": [
+   {
+    "test": "(a) independent learners instead of VDN",
+    "label": "formal-2020-independent",
+    "diff": -0.2934759340585682,
+    "diff_lo": -2.1252852271508558,
+    "diff_hi": 1.3131180690662034,
+    "p_value": 0.7516,
+    "p_value_permutation": 0.75,
+    "p_holm": 1.0,
+    "lowers": false
+   },
+   {
+    "test": "(b) agent id added",
+    "label": "formal-2020-agent-id",
+    "diff": 1.7469591291233666,
+    "diff_lo": 0.6887730543872814,
+    "diff_hi": 2.9610497719967266,
+    "p_value": 0.0,
+    "p_value_permutation": 0.25,
+    "p_holm": 0.0,
+    "lowers": false
+   },
+   {
+    "test": "(c) no weather inputs",
+    "label": "formal-2020-no-weather",
+    "diff": -1.3534277169972402,
+    "diff_lo": -5.1943517489253965,
+    "diff_hi": 1.1878299953791136,
+    "p_value": 0.5784,
+    "p_value_permutation": 1.0,
+    "p_holm": 1.0,
+    "lowers": false
+   },
+   {
+    "test": "(d) no calendar inputs",
+    "label": "formal-2020-no-calendar",
+    "diff": -3.2671085507528925,
+    "diff_lo": -7.298443953578794,
+    "diff_hi": -0.27698993720199516,
+    "p_value": 0.0096,
+    "p_value_permutation": 0.25,
+    "p_holm": 0.0672,
+    "lowers": false
+   },
+   {
+    "test": "(e) no swarm-average charge input",
+    "label": "formal-2020-no-swarm-soc",
+    "diff": -0.7219812821891729,
+    "diff_lo": -2.060099074088661,
+    "diff_hi": 0.316979357911938,
+    "p_value": 0.2068,
+    "p_value_permutation": 0.5,
+    "p_holm": 1.0,
+    "lowers": false
+   },
+   {
+    "test": "(f) network [64]",
+    "label": "formal-2020-small-net",
+    "diff": -3.026571836120832,
+    "diff_lo": -7.715140893114697,
+    "diff_hi": -0.28787609346869647,
+    "p_value": 0.0172,
+    "p_value_permutation": 0.25,
+    "p_holm": 0.1032,
+    "lowers": false
+   },
+   {
+    "test": "(g) network [256, 256]",
+    "label": "formal-2020-large-net",
+    "diff": -0.19148352293368198,
+    "diff_lo": -1.21862815290105,
+    "diff_hi": 0.667599906818722,
+    "p_value": 0.6306,
+    "p_value_permutation": 1.0,
+    "p_holm": 1.0,
+    "lowers": false
+   },
+   {
+    "test": "(h) per-battery difference reward (independent learners)",
+    "label": "formal-2020-own-reward",
+    "diff": 0.13552075488146187,
+    "diff_lo": -1.6443855512685954,
+    "diff_hi": 1.8493491823939545,
+    "p_value": 0.8546,
+    "p_value_permutation": 0.75,
+    "p_holm": 1.0,
+    "lowers": false
+   }
+  ]
+ },
  "hypotheses": {
   "H1": {
    "status": "pending"
@@ -14,13 +191,209 @@
    "status": "pending"
   },
   "H5": {
-   "status": "pending"
+   "status": "fail"
   },
   "H6": {
-   "status": "pending"
+   "status": "fail"
   },
   "H7": {
-   "status": "pending"
+   "status": "reported",
+   "full_model": [
+    12.818123948437364,
+    10.858941978360146,
+    15.088038197576106
+   ]
   }
- }
+ },
+ "exploratory_sensor_fair": [
+  {
+   "test": "DQN from scratch - rule from observations, normal",
+   "seeds": 3,
+   "swarm": [
+    79.1953125,
+    73.1560546875,
+    84.70065104166666
+   ],
+   "rule": [
+    87.859375,
+    84.1794921875,
+    91.0703125
+   ],
+   "diff": -8.6640625,
+   "diff_lo": -14.172200520833334,
+   "diff_hi": -3.455664062500001,
+   "p_value": 0.0008,
+   "p_value_episodes": 0.0003,
+   "n_seeds": 3,
+   "n_episodes": 50
+  },
+  {
+   "test": "DQN from scratch - rule from observations, sensor noise 0.1",
+   "seeds": 3,
+   "swarm": [
+    66.53385416666667,
+    59.45553385416667,
+    73.79453124999999
+   ],
+   "rule": [
+    73.59375,
+    65.9451171875,
+    80.5390625
+   ],
+   "diff": -7.059895833333333,
+   "diff_lo": -14.588606770833334,
+   "diff_hi": 1.625,
+   "p_value": 0.1072,
+   "p_value_episodes": 0.0361,
+   "n_seeds": 3,
+   "n_episodes": 50
+  },
+  {
+   "test": "DQN from scratch - rule from observations, sensor noise 0.3",
+   "seeds": 3,
+   "swarm": [
+    51.528645833333336,
+    40.5623046875,
+    62.5470703125
+   ],
+   "rule": [
+    54.640625,
+    47.9685546875,
+    61.2892578125
+   ],
+   "diff": -3.1119791666666665,
+   "diff_lo": -14.796940104166666,
+   "diff_hi": 8.8828125,
+   "p_value": 0.6222,
+   "p_value_episodes": 0.3161,
+   "n_seeds": 3,
+   "n_episodes": 50
+  },
+  {
+   "test": "imitation, then RL - rule from observations, normal",
+   "seeds": 5,
+   "swarm": [
+    87.2046875,
+    82.3342578125,
+    90.9312890625
+   ],
+   "rule": [
+    87.859375,
+    84.1794921875,
+    91.0703125
+   ],
+   "diff": -0.6546875,
+   "diff_lo": -5.1469140625,
+   "diff_hi": 3.256367187499998,
+   "p_value": 0.7782,
+   "p_value_episodes": 0.70525,
+   "n_seeds": 5,
+   "n_episodes": 50
+  },
+  {
+   "test": "imitation, then RL - rule from observations, sensor noise 0.1",
+   "seeds": 5,
+   "swarm": [
+    69.9515625,
+    63.8405859375,
+    76.10218749999999
+   ],
+   "rule": [
+    73.59375,
+    65.9451171875,
+    80.5390625
+   ],
+   "diff": -3.6421875,
+   "diff_lo": -10.9892578125,
+   "diff_hi": 3.8344140624999996,
+   "p_value": 0.3386,
+   "p_value_episodes": 0.2759,
+   "n_seeds": 5,
+   "n_episodes": 50
+  },
+  {
+   "test": "imitation, then RL - rule from observations, sensor noise 0.3",
+   "seeds": 5,
+   "swarm": [
+    44.1578125,
+    37.631093750000005,
+    50.6548046875
+   ],
+   "rule": [
+    54.640625,
+    47.9685546875,
+    61.2892578125
+   ],
+   "diff": -10.4828125,
+   "diff_lo": -17.689140625,
+   "diff_hi": -3.193671875000001,
+   "p_value": 0.0042,
+   "p_value_episodes": 0.00065,
+   "n_seeds": 5,
+   "n_episodes": 50
+  },
+  {
+   "test": "MAPPO - rule from observations, normal",
+   "seeds": 3,
+   "swarm": [
+    72.11197916666667,
+    62.445247395833334,
+    80.91959635416666
+   ],
+   "rule": [
+    87.859375,
+    84.1794921875,
+    91.0703125
+   ],
+   "diff": -15.747395833333334,
+   "diff_lo": -25.065104166666668,
+   "diff_hi": -7.153515625000002,
+   "p_value": 0.0002,
+   "p_value_episodes": 0.0,
+   "n_seeds": 3,
+   "n_episodes": 50
+  },
+  {
+   "test": "MAPPO - rule from observations, sensor noise 0.1",
+   "seeds": 3,
+   "swarm": [
+    72.41666666666667,
+    63.97643229166667,
+    81.4427734375
+   ],
+   "rule": [
+    73.59375,
+    65.9451171875,
+    80.5390625
+   ],
+   "diff": -1.1770833333333333,
+   "diff_lo": -10.8359375,
+   "diff_hi": 9.192838541666665,
+   "p_value": 0.809,
+   "p_value_episodes": 0.76235,
+   "n_seeds": 3,
+   "n_episodes": 50
+  },
+  {
+   "test": "MAPPO - rule from observations, sensor noise 0.3",
+   "seeds": 3,
+   "swarm": [
+    72.2734375,
+    65.9060546875,
+    78.46614583333333
+   ],
+   "rule": [
+    54.640625,
+    47.9685546875,
+    61.2892578125
+   ],
+   "diff": 17.6328125,
+   "diff_lo": 10.7916015625,
+   "diff_hi": 24.38040364583333,
+   "p_value": 0.0,
+   "p_value_episodes": 0.0,
+   "n_seeds": 3,
+   "n_episodes": 50
+  }
+ ]
 }

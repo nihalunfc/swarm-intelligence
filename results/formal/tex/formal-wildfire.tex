@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Wildfire family F3: forest saved, learned swarm minus rule (points), paired on the same fires. H5 tests use the rule computed from the drones' own noisy inputs.}
+\label{tab:formal-wildfire}
+\begin{tabular}{p{8.2cm}rrr}
+\toprule
+Comparison & Difference & $p$ & $p$ (Holm) \\
+\midrule
+hybrid (gate on) - rule from observations, 6 drones, noise 0.1 & +14.0 [+3.6, +27.6] & 0.001 & 0.007 \\
+hybrid (gate off) - rule from observations, 6 drones, noise 0.1 & +6.5 [-11.7, +24.1] & 0.458 & 0.916 \\
+hybrid (gate on) - rule from observations, 6 drones, noise 0.3 & +33.2 [+21.8, +44.1] & $<$0.001 & $<$0.001 \\
+hybrid (gate off) - rule from observations, 6 drones, noise 0.3 & +23.9 [+2.2, +41.3] & 0.033 & 0.132 \\
+residual swarm - rule from observations, sensor noise 0.1 & +11.1 [+2.9, +19.4] & 0.009 & 0.045 \\
+residual swarm - rule from observations, sensor noise 0.3 & +16.2 [+1.1, +31.7] & 0.036 & 0.132 \\
+large-forest gated hybrid - nearest-fire rule, 1,000 drones & +0.0 [+0.0, +0.0] & 1.000 & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
