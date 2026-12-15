@@ -191,3 +191,32 @@ Recorded after wave 2 and wave 3 and an independent review of the draft:
 - 2026-12-09. Added after registration, exploratory: fleet sensitivity (wave 3, no retraining), 5-seed
   CityLearn and VMAS, forecast error table (`experiments/formal/forecast_error.py`).
 - 2026-12-09. Total compute 2,093 job-minutes, slightly above the 1,500-2,000 estimate.
+
+## Addendum 1 (2026-12-15): extra round before publication
+
+Registered before any of these runs, after an independent review of the draft. The results of H1–H7 are
+known; H8–H10 address the review's main gaps. Statistics as in section 5 (hierarchical bootstrap,
+10,000 resamples, two-sided p, Holm within each family).
+
+| # | Hypothesis | Family | Pass rule |
+| :-- | :-- | :-- | :-- |
+| H8 | A peak-aware swarm beats the validation-best rule (time-of-day) on both primary metrics, on ERCOT 2023–2024 and on Ontario 2024–2025. | F5 (4 tests: 2 grids × 2 metrics) | per grid: Holm-adjusted p < 0.05 and positive difference on both metrics |
+| H9 | With fresh training seeds (10–14), no learned swarm without rule input (DQN from scratch, MAPPO) is better than the rule from observations at sensor noise 0.1 or 0.3; the exception seen with 3 seeds (MAPPO at noise 0.3) is expected to replicate. | F6 (4 tests: 2 methods × 2 noise levels) | reported per test; "replicates" if MAPPO − rule at 0.3 has Holm p < 0.05 and is positive |
+| H10 | With 25 test fires per swarm size (was 10), the 6-drone hybrid with the gate off is below the nearest-fire rule at 1,000 drones. | – | 95% CI of (gate off − rule) at 1,000 drones below 0 |
+
+**H8 design.** Team reward = the spread reward + w × (daily peak cut / fleet MW), paid each hour as the rise
+of the day's running maximum of load minus that of net load, both started at the flat level, so a day's peak
+rewards sum exactly to w × the day's peak cut over the level. w ∈ {10, 50}, 5 seeds each, per grid. Checkpoints
+are chosen on the validation year by the same score used to tune the rules (spread cut % + 100 × daily peak
+cut / fleet MW). The weight with the higher mean best-validation score over seeds is the H8 swarm; the other is
+reported descriptively. Everything else as H1/H2 (configs `configs/formal/{ercot,ontario}-peak{10,50}.yaml`).
+
+**H9 design.** `configs/wildfire.yaml` (DQN) and the same with the MAPPO settings of the first version,
+seeds 10–14, evaluated with the `wildfire` robustness scenarios on the 50 test fires; compared with the rule
+from observations on the same fires and noise draws. Imitation-then-RL keeps its 5 existing seeds.
+
+**H10 design.** Retrain `configs/wildfire-hybrid.yaml` (seeds 0–4) and run the scale study with 25 fires per
+size (sizes 6, 24, 100, 1,000; noise 0, 0.1, 0.3; gate validated at 100 drones), as wave 1 otherwise. The
+large-forest hybrid keeps 10 fires (its training costs ~150 job-minutes per seed).
+
+**Compute estimate:** about 600 job-minutes (H8 ~120, H9 ~230, H10 ~250).

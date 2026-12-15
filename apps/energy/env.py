@@ -63,7 +63,7 @@ class EnergySwarmEnv(SwarmEnv):
 
     def __init__(self, frame, stats, n_agents=10, capacity_mwh=400.0, max_rate_mw=100.0,
                  round_trip_efficiency=0.90, initial_soc=0.5, episode_hours=168, seed=0,
-                 drop_features=(), reward_mode="team", segments=None, rule_params=None):
+                 drop_features=(), reward_mode="team", segments=None, rule_params=None, peak_weight=0.0):
         self.n_agents = int(n_agents)
         self.capacity = float(capacity_mwh)
         self.rate = float(max_rate_mw)
@@ -77,13 +77,19 @@ class EnergySwarmEnv(SwarmEnv):
         #  reward_mode: "team" (shared reward) or "individual" (each battery's difference reward:
         #    team reward minus the team reward had that battery stayed idle; the team reward is then 0);
         #  segments: "month" makes evaluation episode k the k-th calendar month of the split;
-        #  rule_params: validation-tuned settings for the rules in baselines.py.
+        #  rule_params: validation-tuned settings for the rules in baselines.py;
+        #  peak_weight: adds w x (daily peak cut / fleet MW) to the team reward, paid hour by hour as the
+        #    rise of each day's running maximum (started at the flat level) of load minus that of net load,
+        #    so a day's peak rewards sum exactly to w x (max(peak load, level) - max(peak net, level)) / fleet.
         bad = set(drop_features) - set(FEATURE_GROUPS[1:])
         if bad:
             raise ValueError(f"drop_features: unknown groups {sorted(bad)}; use {FEATURE_GROUPS[1:]}")
         if reward_mode not in ("team", "individual"):
             raise ValueError("reward_mode must be 'team' or 'individual'")
         self.drop, self.reward_mode, self.rule_params = set(drop_features), reward_mode, dict(rule_params or {})
+        self.peak_weight = float(peak_weight)
+        if self.peak_weight and reward_mode != "team":
+            raise ValueError("peak_weight needs reward_mode 'team'")
 
         # Arrays instead of DataFrame lookups: one row read per step is a slice, not iloc.
         self.load = frame["load_mw"].to_numpy(np.float64)
@@ -126,6 +132,7 @@ class EnergySwarmEnv(SwarmEnv):
         self.t = self.start
         self.energy = np.full(self.n_agents, self.initial_soc * self.capacity)
         self._orig, self._net, self._hours, self._throughput = [], [], [], 0.0
+        self._max_load = self._max_net = None
         return self._obs()
 
     def action_mask(self):
@@ -147,6 +154,12 @@ class EnergySwarmEnv(SwarmEnv):
         net = load + net_battery_mw
         reward = ((load - target) ** 2 - (net - target) ** 2) / self.fleet_mw ** 2
         agent_rewards = None
+        if self.peak_weight:
+            if self._max_load is None or (self._hours and self.hour[self.t] < self._hours[-1]):
+                self._max_load = self._max_net = target  # a new day: running maxima start at the level
+            new_load, new_net = max(self._max_load, load), max(self._max_net, net)
+            reward += self.peak_weight * ((new_load - self._max_load) - (new_net - self._max_net)) / self.fleet_mw
+            self._max_load, self._max_net = new_load, new_net
         if self.reward_mode == "individual":
             # Difference reward: how much worse the team would do if battery i had stayed idle.
             own = draw - removed * self.eta
@@ -188,8 +201,11 @@ class EnergySwarmEnv(SwarmEnv):
         day = np.cumsum(np.r_[0, (h[1:] < h[:-1]).astype(int)])
         peaks = [(o[day == d].max() - n[day == d].max()) for d in np.unique(day)]
         top = np.argsort(o)[-min(50, len(o)):]
+        std_cut = 100.0 * (1.0 - n.std() / o.std()) if o.std() > 0 else 0.0
         return {"daily_peak_cut_mw": float(np.mean(peaks)), "top50_cut_mw": float((o[top] - n[top]).mean()),
-                "cycles": float(self._throughput / (self.n_agents * self.capacity))}
+                "cycles": float(self._throughput / (self.n_agents * self.capacity)),
+                # the validation score used to tune the rules (experiments/formal/tune_baselines.py)
+                "val_score": float(std_cut + 100.0 * np.mean(peaks) / self.fleet_mw)}
 
     # --- helpers ------------------------------------------------------
     def _obs(self, t=None):

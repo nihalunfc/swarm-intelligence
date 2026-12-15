@@ -102,3 +102,24 @@ def test_hybrid_scale_post_step_runs(tmp_path):
     assert out.returncode == 0, out.stderr[-2000:]
     data = json.loads((run / "hybrid-scale.json").read_text())
     assert any(e["policy"] == "obsrule" for e in data["episodes"])
+
+
+def test_peak_reward_sums_to_daily_peak_cut():
+    """H8: the peak term of each day sums to w x (max(peak load, level) - max(peak net, level)) / fleet."""
+    from apps.energy.env import make_env
+
+    cfg = yaml.safe_load(open("configs/formal/ercot.yaml"))["env"]
+    base, peak = (make_env({**cfg, "peak_weight": w}, "val", 0) for w in (0.0, 10.0))
+    rng = np.random.default_rng(0)
+    for env in (base, peak):
+        env.reset(seed=0)
+    diffs = []
+    for _ in range(72):
+        a = rng.integers(0, 3, base.n_agents)
+        r0, r1 = base.step(a)[1], peak.step(a)[1]
+        diffs.append(float(np.sum(r1) - np.sum(r0)))
+    lo, ne, tg = np.asarray(peak._orig), np.asarray(peak._net), peak.target[peak.start:peak.start + 72]
+    for d in range(3):
+        s = slice(24 * d, 24 * d + 24)
+        want = 10.0 * (max(lo[s].max(), tg[s][0]) - max(ne[s].max(), tg[s][0])) / peak.fleet_mw
+        assert abs(sum(diffs[s]) - want) < 1e-6
