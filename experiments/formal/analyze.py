@@ -14,6 +14,8 @@ import json
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
+import yaml
 
 from swarm.stats import hierarchical_bootstrap, holm, paired_test, variant_test
 
@@ -96,6 +98,15 @@ def family_primary(g: dict) -> list[dict]:
 
 
 # ----------------------------------------------------------------------------------------- wildfire
+
+def best_val_score(path: Path) -> float:
+    """Best validation score of one seed (spread cut % + 100 x daily peak cut / fleet MW)."""
+    h = pd.read_csv(path)
+    if "val_score" not in h:
+        env = yaml.safe_load((path.parent / "config.yaml").read_text())["env"]
+        h["val_score"] = h["std_reduction_pct"] + 100 * h["daily_peak_cut_mw"] / (env["n_agents"] * env["max_rate_mw"])
+    return float(h["val_score"].max())
+
 
 def hybrid_cells(label: str) -> dict | None:
     """(policy, n, noise) -> (seeds, episodes) matrix from each seed's hybrid-scale.json."""
@@ -325,10 +336,108 @@ def main() -> dict:
             lines.append("")
     res["hypotheses"].setdefault("H7", {"status": "pending"})
 
+    # ---- Addendum 1 (registered 2026-12-15): H8 (F5), H9 (F6), H10
+    f5, h8 = [], {}
+    for grid_name, tuning in (("ercot", "formal-ercot"), ("ontario", "formal-ontario")):
+        cands = {}
+        for w in (10, 50):
+            label = f"formal-{grid_name}-peak{w}"
+            vals = [best_val_score(p_) for p_ in sorted((RUNS / label).glob("seed-*/val_history.csv"))]
+            if vals:
+                cands[w] = (float(np.mean(vals)), label)
+        if len(cands) < 2:
+            continue
+        w = max(cands, key=lambda k: cands[k][0])
+        g = grid(cands[w][1], tuning)
+        other = grid(cands[[k for k in cands if k != w][0]][1], tuning)
+        h8[grid_name] = {"weight": w, "val_scores": {k: v[0] for k, v in cands.items()}, "grid": g, "other": other}
+        f5 += [{**t, "grid": grid_name} for t in family_primary(g)]
+    if f5:
+        for t, a_ in zip(f5, holm([t["p_value"] for t in f5])):
+            t["p_holm"] = a_
+        res["families"]["F5"] = f5
+        ok = {gn: all(t["p_holm"] < 0.05 and t["diff"] > 0 for t in f5 if t["grid"] == gn) for gn in h8}
+        res["hypotheses"]["H8"] = {"status": "pass" if ok and all(ok.values()) else "fail", "per_grid": ok,
+                                   "weights": {gn: v["weight"] for gn, v in h8.items()},
+                                   "val_scores": {gn: v["val_scores"] for gn, v in h8.items()}}
+        res["h8_grids"] = {gn: {"weight": v["weight"], "grid": v["grid"], "other": v["other"]} for gn, v in h8.items()}
+        lines += [f"## H8 (peak-aware swarm, family F5): {res['hypotheses']['H8']['status'].upper()}", ""]
+        for gn, v in h8.items():
+            lines += [f"**{gn}**: weight chosen on validation w={v['weight']} (mean best validation score "
+                      + ", ".join(f"w={k}: {sc:.1f}" for k, sc in v["val_scores"].items()) + ").", "",
+                      "| policy | " + " | ".join(PRIMARY + SECONDARY) + " |", "| :-- |" + " --: |" * 5]
+            for pol, ms in v["grid"]["policies"].items():
+                lines.append(f"| {pol} | " + " | ".join(fmt(*ms[m], 1) if m in ms and not np.isnan(ms[m][0]) else "–"
+                                                       for m in PRIMARY + SECONDARY) + " |")
+            ow = v["other"]["policies"][SWARM]
+            lines += ["", "Other weight's swarm (descriptive): " + ", ".join(f"{m} {fmt(*ow[m], 1)}" for m in PRIMARY), ""]
+        lines += ["| test | difference | p | p (Holm) |", "| :-- | --: | --: | --: |"]
+        lines += [f"| {t['test']} | {fmt(t['diff'], t['diff_lo'], t['diff_hi'])} | {fp(t['p_value'])} | "
+                  f"{fp(t['p_holm'])} |" for t in f5] + [""]
+    res["hypotheses"].setdefault("H8", {"status": "pending"})
+
+    f6 = []
+    for label, name in (("formal-wildfire-dqn", "DQN from scratch"), ("formal-wildfire-mappo", "MAPPO")):
+        c = robustness_cells(label)
+        if not c:
+            continue
+        for noise in ("normal", "sensor noise 0.1", "sensor noise 0.3"):
+            sw, rl = c.get((SWARM, noise)), c.get(("nearest-fire rule (from observations)", noise))
+            if sw is None or rl is None:
+                continue
+            t = {"test": f"{name} - rule from observations, {noise}", "method": name, "noise": noise,
+                 "seeds": sw.shape[0], "swarm": ci(sw), "rule": ci(rl), **paired_test(sw, rl[0], resamples=R)}
+            (f6 if noise != "normal" else res.setdefault("h9_normal", [])).append(t)
+    if f6:
+        for t, a_ in zip(f6, holm([t["p_value"] for t in f6])):
+            t["p_holm"] = a_
+        res["families"]["F6"] = f6
+        better = [t for t in f6 if t["p_holm"] < 0.05 and t["diff"] > 0]
+        rep = any(t["method"] == "MAPPO" and t["noise"] == "sensor noise 0.3" for t in better)
+        status = "pass" if all(t["method"] == "MAPPO" and t["noise"] == "sensor noise 0.3" for t in better) else "fail"
+        res["hypotheses"]["H9"] = {"status": status + ("; MAPPO exception replicates" if rep else
+                                                       "; MAPPO exception does not replicate")}
+        lines += [f"## H9 (fresh seeds 10-14, sensor-fair, family F6): {res['hypotheses']['H9']['status']}", "",
+                  "| comparison | seeds | swarm | rule | difference | p | p (Holm) |",
+                  "| :-- | --: | --: | --: | --: | --: | --: |"]
+        for t in res.get("h9_normal", []) + f6:
+            lines.append(f"| {t['test']} | {t['seeds']} | {fmt(*t['swarm'], 1)} | {fmt(*t['rule'], 1)} | "
+                         f"{fmt(t['diff'], t['diff_lo'], t['diff_hi'], 1)} | {fp(t['p_value'])} | "
+                         f"{fp(t['p_holm']) if 'p_holm' in t else '–'} |")
+        lines.append("")
+    res["hypotheses"].setdefault("H9", {"status": "pending"})
+
+    hyb25 = hybrid_cells("formal-wildfire-hybrid25")
+    if hyb25:
+        sw, rl = hyb25.get(("swarm", "off", 1000, 0.0)), hyb25.get(("rule", "-", 1000, 0.0))
+        if sw is not None and rl is not None:
+            t = paired_test(sw, rl[0], resamples=R)
+            res["hypotheses"]["H10"] = {"status": "pass" if t["diff_hi"] < 0 else "fail", "test": t,
+                                        "fires": int(rl.shape[1])}
+            lines += [f"## H10 (25 fires per size): {res['hypotheses']['H10']['status'].upper()}", "",
+                      f"6-drone hybrid, gate off, minus nearest-fire rule at 1,000 drones: "
+                      f"{fmt(t['diff'], t['diff_lo'], t['diff_hi'], 1)} points, p={fp(t['p_value'])} "
+                      f"({sw.shape[0]} seeds x {rl.shape[1]} fires).", ""]
+            sizes = sorted({k[2] for k in hyb25})
+            lines += ["| policy | noise | " + " | ".join(f"{n:,}" for n in sizes) + " |",
+                      "| :-- | --: |" + " --: |" * len(sizes)]
+            for pol, gate in (("rule", "-"), ("obsrule", "-"), ("swarm", "on"), ("swarm", "off")):
+                for noise in sorted({k[3] for k in hyb25}):
+                    row = [hyb25.get((pol, gate, n, noise)) for n in sizes]
+                    if all(x is None for x in row):
+                        continue
+                    nm = {"rule": "nearest-fire rule (true state)", "obsrule": "rule from observations",
+                          "swarm": f"hybrid, gate {gate}"}[pol]
+                    lines.append(f"| {nm} | {noise} | " + " | ".join(fmt(*ci(x), 1) if x is not None else "–"
+                                                                    for x in row) + " |")
+            lines.append("")
+    res["hypotheses"].setdefault("H10", {"status": "pending"})
+
     lines = lines[:4] + ["| hypothesis | result |", "| :-- | :-- |"] + \
-        [f"| {h} | {v['status']} |" for h, v in sorted(res["hypotheses"].items())] + [""] + lines[4:]
+        [f"| {h} | {v['status']} |" for h, v in sorted(res["hypotheses"].items(), key=lambda kv: int(kv[0][1:]))] \
+        + [""] + lines[4:]
     OUT.mkdir(parents=True, exist_ok=True)
-    write_tex(res, {"hybrid": hyb, "large": large})
+    write_tex(res, {"hybrid": hyb, "large": large, "hybrid25": hyb25})
     (OUT / "hypotheses.md").write_text("\n".join(lines) + "\n")
     (OUT / "hypotheses.json").write_text(json.dumps(res, indent=1, default=lambda o: str(o)) + "\n")
     print("\n".join(lines))
@@ -345,6 +454,10 @@ STATEMENTS = {
     "H5": "Under equal sensor noise, no learned swarm is better than the rule",
     "H6": "Large-forest gated hybrid beats the rule at 1{,}000 drones",
     "H7": "Each ablation lowers the 2020 swarm's spread cut (reported per ablation)",
+    "H8": "Peak-aware swarm beats the best tuned rule on both primary metrics, both grids (addendum)",
+    "H9": "Fresh seeds: no swarm without rule input beats the rule from observations under noise, "
+          "except MAPPO at noise 0.3 (addendum)",
+    "H10": "With 25 fires per size, the ungated 6-drone hybrid is below the rule at 1{,}000 drones (addendum)",
 }
 TEX_POL = {SWARM: "Swarm (VDN, trained)", "no battery": "No battery", "threshold rule": "Threshold rule",
            "proportional rule": "Proportional rule", "time-of-day rule": "Time-of-day rule",
@@ -435,7 +548,7 @@ def write_tex(res: dict, cells: dict) -> None:
     write_static_tex()
     H = res["hypotheses"]
     rows = []
-    for h in sorted(STATEMENTS):
+    for h in sorted(STATEMENTS, key=lambda k: int(k[1:])):
         st = H.get(h, {}).get("status", "pending")
         rows.append(f"{h} & {STATEMENTS[h]} & {st}")
     _table("formal-hypotheses", "Pre-registered hypotheses and outcomes. Pass/fail follows the rule fixed in advance "
