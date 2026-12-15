@@ -1,0 +1,14 @@
+{
+  "title": "Swarm Intelligence: a decentralised multi-agent engine for grid batteries and wildfire drones (formal study, v0.3.0)",
+  "upload_type": "software",
+  "description": "<p>Parameter-shared multi-agent reinforcement learning engine, validation-tuned rule baselines, open multi-year grid datasets (ERCOT COAST 2018-2024, IESO Ontario 2015-2025) and every script, configuration and per-episode result behind the paper <em>When Does a Learned Swarm Beat the Rule? A Pre-Registered Study of Multi-Agent Reinforcement Learning for Grid Batteries and Wildfire Drones</em>. The pre-registration is in docs/formal-study/PREREGISTRATION.md and the reproduction guide in docs/formal-study/REPRODUCE.md.</p>",
+  "creators": [{"name": "Nihal"}],
+  "license": "mit",
+  "access_right": "open",
+  "keywords": ["multi-agent reinforcement learning", "swarm intelligence", "battery storage", "peak shaving",
+               "wildfire", "drones", "pre-registration", "reproducibility", "ERCOT", "IESO", "Ontario"],
+  "related_identifiers": [
+    {"identifier": "https://github.com/nihalunfc/swarm-intelligence", "relation": "isSupplementTo", "scheme": "url"}
+  ],
+  "notes": "Weather data: Open-Meteo.com (CC BY 4.0), ERA5-based reanalysis. Load data: ERCOT and IESO public reports. Built with the help of AI tools (Claude, Claude Code, Antigravity, Gemini)."
+}

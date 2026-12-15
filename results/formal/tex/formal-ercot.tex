@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\small
+\caption{ERCOT COAST, test 2023--2024: 10 training seeds, 24 monthly test episodes. Spread cut (\%), mean daily peak cut (MW), cut of each month's highest hour (MW), cut over each month's 50 highest-load hours (MW), and full battery cycles per month. Mean [95\% CI]. Bounds use perfect foresight. Swarm minus best baseline: spread +0.50 [+0.06, +0.96], Holm $p$=0.027; daily peak -95.53 [-152.53, -42.89], Holm $p$=$<$0.001.}
+\label{tab:formal-ercot}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrr}
+\toprule
+Policy & Spread cut & Daily peak cut & Monthly peak cut & Top-50 h cut & Cycles \\
+\midrule
+Swarm (VDN, trained) & 14.2 [12.5, 15.8] & 292.7 [233.9, 353.6] & 268.2 [112.0, 407.9] & 566.1 [492.2, 629.5] & 29.9 [29.0, 30.7] \\
+Threshold rule & 6.8 [5.9, 7.6] & 5.7 [-3.5, 15.3] & 0.0 [0.0, 0.0] & 125.2 [104.2, 146.1] & 28.4 [27.3, 29.4] \\
+Proportional rule & 10.7 [9.2, 12.3] & 88.8 [65.3, 114.5] & 14.7 [0.0, 34.4] & 219.7 [186.5, 252.4] & 24.7 [22.3, 26.9] \\
+Time-of-day rule (best on validation) & 13.7 [11.9, 15.4] & 388.2 [293.5, 484.1] & 514.1 [406.7, 619.9] & 511.7 [428.5, 588.6] & 30.2 [29.8, 30.4] \\
+MPC, 24\,h & 8.2 [7.0, 9.4] & 78.0 [62.1, 95.4] & 9.4 [0.0, 25.1] & 134.8 [109.6, 160.3] & 23.0 [21.5, 24.6] \\
+Bound: min peak & 0.1 [-0.0, 0.2] & -- & 935.8 [918.8, 947.5] & -- & -- \\
+Bound: flattest & 18.4 [15.8, 21.2] & -- & 935.2 [917.9, 947.5] & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

@@ -1,0 +1,11 @@
+{
+ "region": "ieso_ontario",
+ "rows": 96432,
+ "first": "2015-01-01 00:00:00",
+ "last": "2025-12-31 23:00:00",
+ "missing_load_hours": 0,
+ "missing_weather_hours": 0,
+ "days_with_gaps": 0,
+ "load_mw_mean": 15611.192171685747,
+ "load_mw_max": 24862.0
+}

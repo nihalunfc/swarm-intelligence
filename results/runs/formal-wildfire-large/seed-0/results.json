@@ -1,0 +1,67 @@
+[
+  {
+    "app": "wildfire",
+    "policy": "swarm (trained)",
+    "return": -4.596,
+    "burned_cells": 51.96,
+    "forest_saved_pct": 97.74479166666669,
+    "peak_fire_cells": 18.34,
+    "steps": 34.26,
+    "drops": 42.28,
+    "contained": 1.0,
+    "override_rate_pct": 0.0,
+    "episodes": 50
+  },
+  {
+    "app": "wildfire",
+    "policy": "no drones",
+    "return": -178.1993600000003,
+    "burned_cells": 1648.4,
+    "forest_saved_pct": 28.454861111111107,
+    "peak_fire_cells": 174.28,
+    "steps": 290.82,
+    "drops": 0.0,
+    "contained": 0.38,
+    "override_rate_pct": 100.0,
+    "episodes": 50
+  },
+  {
+    "app": "wildfire",
+    "policy": "random",
+    "return": -172.09104000000016,
+    "burned_cells": 1613.84,
+    "forest_saved_pct": 29.954861111111114,
+    "peak_fire_cells": 167.38,
+    "steps": 295.62,
+    "drops": 47.22,
+    "contained": 0.14,
+    "override_rate_pct": 79.68048788488991,
+    "episodes": 50
+  },
+  {
+    "app": "wildfire",
+    "policy": "nearest-fire rule",
+    "return": -5.449319999999999,
+    "burned_cells": 59.18,
+    "forest_saved_pct": 97.4314236111111,
+    "peak_fire_cells": 19.28,
+    "steps": 35.76,
+    "drops": 45.98,
+    "contained": 1.0,
+    "override_rate_pct": 6.830684246330854,
+    "episodes": 50
+  },
+  {
+    "app": "wildfire",
+    "policy": "nearest-fire rule (from observations)",
+    "return": -4.431679999999999,
+    "burned_cells": 49.08,
+    "forest_saved_pct": 97.86979166666669,
+    "peak_fire_cells": 17.96,
+    "steps": 34.32,
+    "drops": 40.06,
+    "contained": 1.0,
+    "override_rate_pct": 6.6075079162494195,
+    "episodes": 50
+  }
+]

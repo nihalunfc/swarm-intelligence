@@ -5,7 +5,9 @@
     "seeds": [
       0,
       1,
-      2
+      2,
+      3,
+      4
     ],
     "episodes": 50,
     "metrics": [
@@ -16,19 +18,19 @@
     "policies": {
       "swarm (trained)": {
         "success": [
-          0.9133333333333333,
-          0.8266666666666667,
+          0.932,
+          0.868,
           0.98
         ],
         "return": [
-          15.272190431480606,
-          14.295690083862594,
-          16.223664347299685
+          15.270328169651329,
+          14.300941560374573,
+          16.232951990804818
         ],
         "collisions": [
-          0.06666666666666667,
+          0.08,
           0.0,
-          0.24
+          0.224
         ]
       },
       "no-op": {
@@ -86,88 +88,88 @@
     "comparisons": {
       "no-op": {
         "success": {
-          "diff": 0.9133333333333333,
-          "diff_lo": 0.8266666666666667,
+          "diff": 0.932,
+          "diff_lo": 0.868,
           "diff_hi": 0.98,
           "p_value": 0.0,
           "p_value_episodes": 0.0,
-          "n_seeds": 3,
+          "n_seeds": 5,
           "n_episodes": 50
         },
         "return": {
-          "diff": 15.272190431480606,
-          "diff_lo": 14.295690083862594,
-          "diff_hi": 16.223664347299685,
+          "diff": 15.270328169651329,
+          "diff_lo": 14.300941560374573,
+          "diff_hi": 16.232951990804818,
           "p_value": 0.0,
           "p_value_episodes": 0.0,
-          "n_seeds": 3,
+          "n_seeds": 5,
           "n_episodes": 50
         },
         "collisions": {
-          "diff": 0.06666666666666667,
+          "diff": 0.08,
           "diff_lo": 0.0,
-          "diff_hi": 0.24,
-          "p_value": 0.4796,
-          "p_value_episodes": 0.4953,
-          "n_seeds": 3,
+          "diff_hi": 0.224,
+          "p_value": 0.1592,
+          "p_value_episodes": 0.0637,
+          "n_seeds": 5,
           "n_episodes": 50
         }
       },
       "random": {
         "success": {
-          "diff": 0.9133333333333333,
-          "diff_lo": 0.8266666666666667,
+          "diff": 0.932,
+          "diff_lo": 0.868,
           "diff_hi": 0.98,
           "p_value": 0.0,
           "p_value_episodes": 0.0,
-          "n_seeds": 3,
+          "n_seeds": 5,
           "n_episodes": 50
         },
         "return": {
-          "diff": 19.749173026283582,
-          "diff_lo": 17.549095905480286,
-          "diff_hi": 22.125087820035713,
+          "diff": 19.747310764454305,
+          "diff_lo": 17.53822193004731,
+          "diff_hi": 22.119016336327046,
           "p_value": 0.0,
           "p_value_episodes": 0.0,
-          "n_seeds": 3,
+          "n_seeds": 5,
           "n_episodes": 50
         },
         "collisions": {
-          "diff": -3.453333333333333,
-          "diff_lo": -5.333333333333333,
-          "diff_hi": -1.84,
+          "diff": -3.44,
+          "diff_lo": -5.3042,
+          "diff_hi": -1.824,
           "p_value": 0.0,
           "p_value_episodes": 0.0,
-          "n_seeds": 3,
+          "n_seeds": 5,
           "n_episodes": 50
         }
       },
       "go to goal": {
         "success": {
-          "diff": -0.06666666666666667,
-          "diff_lo": -0.16,
-          "diff_hi": 0.02,
-          "p_value": 0.1452,
-          "p_value_episodes": 0.08665,
-          "n_seeds": 3,
+          "diff": -0.048,
+          "diff_lo": -0.124,
+          "diff_hi": 0.020099999999998546,
+          "p_value": 0.1836,
+          "p_value_episodes": 0.1309,
+          "n_seeds": 5,
           "n_episodes": 50
         },
         "return": {
-          "diff": 16.10018795238187,
-          "diff_lo": 7.973686933707446,
-          "diff_hi": 26.009336775224636,
+          "diff": 16.098325690552592,
+          "diff_lo": 7.996623164204508,
+          "diff_hi": 25.923542738957142,
           "p_value": 0.0,
           "p_value_episodes": 0.0,
-          "n_seeds": 3,
+          "n_seeds": 5,
           "n_episodes": 50
         },
         "collisions": {
-          "diff": -15.973333333333333,
-          "diff_lo": -25.686833333333333,
-          "diff_hi": -8.01283333333334,
+          "diff": -15.96,
+          "diff_lo": -25.5969,
+          "diff_hi": -8.06,
           "p_value": 0.0,
           "p_value_episodes": 0.0,
-          "n_seeds": 3,
+          "n_seeds": 5,
           "n_episodes": 50
         }
       }

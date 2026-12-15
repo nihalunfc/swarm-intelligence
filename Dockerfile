@@ -4,11 +4,12 @@
 FROM python:3.11-slim
 
 WORKDIR /app
-RUN pip install --no-cache-dir torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+RUN pip install --no-cache-dir torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
 COPY pyproject.toml README.md ./
 COPY core core
 COPY apps apps
-RUN pip install --no-cache-dir -e ".[hotel,research]"
+COPY environment environment
+RUN pip install --no-cache-dir -r environment/requirements-formal.txt && pip install --no-cache-dir -e ".[hotel,research]"
 COPY configs configs
 COPY experiments experiments
 COPY tests tests

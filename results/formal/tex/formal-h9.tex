@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\small
+\caption{H9: learned swarms without rule input, fresh training seeds 10--14, against the rule computed from the same noisy observations (6 drones, 50 test fires). Forest saved (\%). Holm within family F6 (noise rows only).}
+\label{tab:formal-h9}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{p{5.6cm}rrrrrr}
+\toprule
+Comparison & Seeds & Swarm & Rule & Difference & $p$ & $p$ (Holm) \\
+\midrule
+DQN from scratch - rule from observations, normal & 5 & 76.3 [69.7, 82.1] & 87.9 [84.2, 91.1] & -11.6 [-16.7, -6.7] & $<$0.001 & -- \\
+MAPPO - rule from observations, normal & 5 & 72.1 [65.5, 78.6] & 87.9 [84.2, 91.1] & -15.8 [-21.9, -9.9] & $<$0.001 & -- \\
+DQN from scratch - rule from observations, sensor noise 0.1 & 5 & 65.9 [59.8, 72.2] & 75.7 [69.3, 81.4] & -9.7 [-14.9, -4.4] & 0.001 & 0.003 \\
+DQN from scratch - rule from observations, sensor noise 0.3 & 5 & 53.1 [45.9, 60.1] & 50.7 [44.7, 56.7] & +2.4 [-4.2, +9.1] & 0.469 & 0.938 \\
+MAPPO - rule from observations, sensor noise 0.1 & 5 & 73.4 [65.1, 80.9] & 75.7 [69.3, 81.4] & -2.3 [-10.7, +6.1] & 0.576 & 0.938 \\
+MAPPO - rule from observations, sensor noise 0.3 & 5 & 74.9 [67.9, 81.4] & 50.7 [44.7, 56.7] & +24.3 [+16.8, +31.7] & $<$0.001 & $<$0.001 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

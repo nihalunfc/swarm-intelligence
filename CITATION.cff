@@ -1,15 +1,24 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it as below."
-title: "Swarm Intelligence: a decentralized multi-agent engine for grid, wildfire and hotel operations"
+message: "If you use this software or its results, please cite the paper below."
+title: "Swarm Intelligence: a decentralised multi-agent engine for grid batteries and wildfire drones"
 authors:
   - name: "Nihal"
 repository-code: "https://github.com/nihalunfc/swarm-intelligence"
 license: MIT
-version: 0.2.0
-date-released: 2026-11-02
+version: 0.3.0
+date-released: 2026-12-09
 keywords:
   - multi-agent reinforcement learning
   - swarm intelligence
   - parameter sharing
-  - battery dispatch
+  - battery storage
   - wildfire response
+  - pre-registration
+preferred-citation:
+  type: article
+  title: "When Does a Learned Swarm Beat the Rule? A Pre-Registered Study of Multi-Agent Reinforcement Learning for Grid Batteries and Wildfire Drones"
+  authors:
+    - name: "Nihal"
+  year: 2026
+  month: 12
+  notes: "Preprint, version 2. Zenodo DOI to be added after upload."

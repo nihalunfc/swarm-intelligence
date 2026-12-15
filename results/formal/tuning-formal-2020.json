@@ -1,0 +1,317 @@
+{
+ "config": "configs/formal/energy-2020-forecast.yaml",
+ "score": "spread cut % + 100 * daily peak cut / fleet MW (validation)",
+ "rules": {
+  "threshold rule": {
+   "key": "threshold",
+   "best": {
+    "params": {
+     "band": 2.0
+    },
+    "spread_cut_pct": 5.246242802880785,
+    "daily_peak_cut_mw": 55.857667901683755,
+    "score": 10.832009593049161
+   },
+   "all": [
+    {
+     "params": {
+      "band": 0.25
+     },
+     "spread_cut_pct": 4.4755057076210525,
+     "daily_peak_cut_mw": -16.610647631649652,
+     "score": 2.8144409444560874
+    },
+    {
+     "params": {
+      "band": 0.5
+     },
+     "spread_cut_pct": 4.5301745634664154,
+     "daily_peak_cut_mw": -16.610647631649652,
+     "score": 2.8691098003014504
+    },
+    {
+     "params": {
+      "band": 1.0
+     },
+     "spread_cut_pct": 4.834714665767958,
+     "daily_peak_cut_mw": 13.56924646835038,
+     "score": 6.191639312602996
+    },
+    {
+     "params": {
+      "band": 2.0
+     },
+     "spread_cut_pct": 5.246242802880785,
+     "daily_peak_cut_mw": 55.857667901683755,
+     "score": 10.832009593049161
+    }
+   ]
+  },
+  "proportional rule": {
+   "key": "proportional",
+   "best": {
+    "params": {
+     "gain": 0.5
+    },
+    "spread_cut_pct": 7.806268442952602,
+    "daily_peak_cut_mw": 234.22069182875572,
+    "score": 31.228337625828175
+   },
+   "all": [
+    {
+     "params": {
+      "gain": 0.5
+     },
+     "spread_cut_pct": 7.806268442952602,
+     "daily_peak_cut_mw": 234.22069182875572,
+     "score": 31.228337625828175
+    },
+    {
+     "params": {
+      "gain": 0.75
+     },
+     "spread_cut_pct": 6.962454332279256,
+     "daily_peak_cut_mw": 175.05617712623007,
+     "score": 24.468072044902264
+    },
+    {
+     "params": {
+      "gain": 1.0
+     },
+     "spread_cut_pct": 6.513128880077734,
+     "daily_peak_cut_mw": 142.91606125703765,
+     "score": 20.8047350057815
+    },
+    {
+     "params": {
+      "gain": 1.5
+     },
+     "spread_cut_pct": 5.920108371334976,
+     "daily_peak_cut_mw": 101.00595262202071,
+     "score": 16.020703633537046
+    }
+   ]
+  },
+  "time-of-day rule": {
+   "key": "time_of_day",
+   "best": {
+    "params": {
+     "start": 14,
+     "length": 4
+    },
+    "spread_cut_pct": 11.037187187015295,
+    "daily_peak_cut_mw": 534.2468949067351,
+    "score": 64.46187667768879
+   },
+   "all": [
+    {
+     "params": {
+      "start": 14,
+      "length": 3
+     },
+     "spread_cut_pct": 8.211529612537538,
+     "daily_peak_cut_mw": 288.30608576666674,
+     "score": 37.04213818920421
+    },
+    {
+     "params": {
+      "start": 14,
+      "length": 4
+     },
+     "spread_cut_pct": 11.037187187015295,
+     "daily_peak_cut_mw": 534.2468949067351,
+     "score": 64.46187667768879
+    },
+    {
+     "params": {
+      "start": 14,
+      "length": 5
+     },
+     "spread_cut_pct": 10.829690515695766,
+     "daily_peak_cut_mw": 497.22047497219205,
+     "score": 60.55173801291497
+    },
+    {
+     "params": {
+      "start": 15,
+      "length": 3
+     },
+     "spread_cut_pct": 8.038372249290383,
+     "daily_peak_cut_mw": 236.34510226666643,
+     "score": 31.672882475957028
+    },
+    {
+     "params": {
+      "start": 15,
+      "length": 4
+     },
+     "spread_cut_pct": 10.433851714256692,
+     "daily_peak_cut_mw": 245.00068079999977,
+     "score": 34.93391979425667
+    },
+    {
+     "params": {
+      "start": 15,
+      "length": 5
+     },
+     "spread_cut_pct": 10.12283422562864,
+     "daily_peak_cut_mw": 240.67445974801345,
+     "score": 34.19028020042998
+    },
+    {
+     "params": {
+      "start": 16,
+      "length": 3
+     },
+     "spread_cut_pct": 7.338333062394264,
+     "daily_peak_cut_mw": 45.246047933333465,
+     "score": 11.862937855727612
+    },
+    {
+     "params": {
+      "start": 16,
+      "length": 4
+     },
+     "spread_cut_pct": 9.450548016820282,
+     "daily_peak_cut_mw": 45.246047933333465,
+     "score": 13.975152810153627
+    },
+    {
+     "params": {
+      "start": 16,
+      "length": 5
+     },
+     "spread_cut_pct": 9.172927196047986,
+     "daily_peak_cut_mw": 48.76356926666679,
+     "score": 14.049284122714665
+    },
+    {
+     "params": {
+      "start": 17,
+      "length": 3
+     },
+     "spread_cut_pct": 6.414081043182563,
+     "daily_peak_cut_mw": -7.748966400000002,
+     "score": 5.639184403182562
+    },
+    {
+     "params": {
+      "start": 17,
+      "length": 4
+     },
+     "spread_cut_pct": 8.3090628882164,
+     "daily_peak_cut_mw": -4.231445066666675,
+     "score": 7.885918381549733
+    },
+    {
+     "params": {
+      "start": 17,
+      "length": 5
+     },
+     "spread_cut_pct": 7.957525294300849,
+     "daily_peak_cut_mw": -4.231445066666675,
+     "score": 7.5343807876341815
+    },
+    {
+     "params": {
+      "start": 18,
+      "length": 3
+     },
+     "spread_cut_pct": 5.530411081096476,
+     "daily_peak_cut_mw": -4.231445066666675,
+     "score": 5.107266574429809
+    },
+    {
+     "params": {
+      "start": 18,
+      "length": 4
+     },
+     "spread_cut_pct": 7.035312411788763,
+     "daily_peak_cut_mw": -4.231445066666675,
+     "score": 6.612167905122096
+    },
+    {
+     "params": {
+      "start": 18,
+      "length": 5
+     },
+     "spread_cut_pct": 6.546936692607986,
+     "daily_peak_cut_mw": -4.231445066666675,
+     "score": 6.123792185941318
+    },
+    {
+     "params": {
+      "start": 19,
+      "length": 3
+     },
+     "spread_cut_pct": 4.6924057351326764,
+     "daily_peak_cut_mw": -4.231445066666675,
+     "score": 4.269261228466009
+    },
+    {
+     "params": {
+      "start": 19,
+      "length": 4
+     },
+     "spread_cut_pct": 5.705664142348832,
+     "daily_peak_cut_mw": -4.231445066666675,
+     "score": 5.282519635682164
+    },
+    {
+     "params": {
+      "start": 19,
+      "length": 5
+     },
+     "spread_cut_pct": 5.066647035166428,
+     "daily_peak_cut_mw": -4.231445066666675,
+     "score": 4.64350252849976
+    }
+   ]
+  },
+  "MPC (24 h forecast)": {
+   "key": "mpc",
+   "best": {
+    "params": {
+     "forecast": "naive"
+    },
+    "spread_cut_pct": 6.149691892454145,
+    "daily_peak_cut_mw": 137.47747264548798,
+    "score": 19.897439157002943
+   },
+   "all": [
+    {
+     "params": {
+      "forecast": "naive"
+     },
+     "spread_cut_pct": 6.149691892454145,
+     "daily_peak_cut_mw": 137.47747264548798,
+     "score": 19.897439157002943
+    },
+    {
+     "params": {
+      "forecast": "ridge"
+     },
+     "spread_cut_pct": 6.5280423350841055,
+     "daily_peak_cut_mw": 106.08494159242291,
+     "score": 17.136536494326396
+    }
+   ]
+  }
+ },
+ "best_baseline": "time-of-day rule",
+ "rule_params": {
+  "threshold": {
+   "band": 2.0
+  },
+  "proportional": {
+   "gain": 0.5
+  },
+  "time_of_day": {
+   "start": 14,
+   "length": 4
+  },
+  "mpc": {
+   "forecast": "naive"
+  }
+ }
+}

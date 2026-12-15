@@ -1,21 +1,32 @@
-# Experiments to run on GitHub Actions (.github/workflows/experiments.yml).
+# Experiments to run on GitHub Actions (.github/workflows/experiments.yml, manual dispatch).
 #
-# Pushing a change to this file starts one job per (experiment, seed), each on
-# its own runner (up to 6 hours), so long training no longer depends on a
-# laptop or chat session staying awake. A final job aggregates the seeds into
-# results/<label>.md and .json (confidence intervals, paired tests against the
-# rules) and commits them, with each run's config, manifest and per-episode
-# metrics under results/runs/<label>/, back to the same branch.
+# One job per (experiment, seed), each on its own runner; a final job aggregates the seeds into
+# results/<label>.md and .json and commits them, with each seed's config, manifest and per-episode
+# metrics under results/runs/<label>/. Seeds already in results/runs/<label>/ are kept, so a top-up
+# run (seeds 3 and 4) completes an earlier 3-seed result.
 #
-# `branch`: the queue runs only when pushed to this branch (merging it elsewhere does
-# not re-run it). Fields of each experiment: config (required), label (default: config file name), seeds
-# (default 0-4), set (extra KEY=VALUE overrides, as for `swarm train --set`),
-# extras (optional dependency groups from pyproject.toml, e.g. [citylearn]), scale (swarm
-# sizes for a `swarm scale` study after training) and scale_set (overrides for it).
-branch: claude/project-thread-u0cdll
-# Robustness re-tests of trained seeds, by label (see git history for earlier entries).
-robustness: []
-# Crew control (2026-11-21): does training the wildfire swarm twice as long close the gap to the
-# nearest-fire rule? This is the offline crew's proposal; LLM proposals are gated against it too.
+# Fields: config (required), label, seeds (default 0-4), set (KEY=VALUE overrides as for
+# `swarm train --set`), extras (optional dependency groups), scale / scale_set (a `swarm scale`
+# study after training) and post (a shell command after training; $RUN is the trained run's folder).
+#
+# Formal study (docs/formal-study/PREREGISTRATION.md). Wave 1 (run 48236478023): ablations, wildfire
+# residual/hybrid/large-forest, seed top-ups. Wave 2 (run 48236555235): multi-year grids and the 2020 weather check.
+# Wave 3 (run 48284720305): fleet sensitivity of the wave 2 swarms, no retraining.
+# Wave 4 (below, 2026-12-15): Addendum 1 of the pre-registration, H8-H10.
+branch: claude/project-thread-2z2z8j
+robustness:
+  - {label: formal-wildfire-dqn}
+  - {label: formal-wildfire-mappo}
 experiments:
-  - {config: configs/wildfire.yaml, label: wildfire-crew-control, seeds: [0, 1, 2], set: [train.total_steps=1200000]}
+  # H8: peak-aware grid swarms, w in {10, 50}, 5 seeds each.
+  - {config: configs/formal/ercot-peak10.yaml, label: formal-ercot-peak10}
+  - {config: configs/formal/ercot-peak50.yaml, label: formal-ercot-peak50}
+  - {config: configs/formal/ontario-peak10.yaml, label: formal-ontario-peak10}
+  - {config: configs/formal/ontario-peak50.yaml, label: formal-ontario-peak50}
+  # H9: fresh seeds for the learned wildfire swarms without rule input.
+  - {config: configs/wildfire.yaml, label: formal-wildfire-dqn, seeds: [10, 11, 12, 13, 14]}
+  - {config: configs/wildfire.yaml, label: formal-wildfire-mappo, seeds: [10, 11, 12, 13, 14],
+     set: [algo=mappo, ppo.lr=0.0003, ppo.rollout=128, ppo.epochs=4, ppo.minibatches=4, ppo.entropy=0.01]}
+  # H10: 6-drone hybrid scale study with 25 fires per size.
+  - {config: configs/wildfire-hybrid.yaml, label: formal-wildfire-hybrid25,
+     post: 'python experiments/wildfire_hybrid_scale.py --family "hybrid=$RUN" --val-sizes 100 --sizes 6 24 100 1000 --noise 0 0.1 0.3 --obs-rule --episodes 25 --workers 4 --out "$RUN/hybrid-scale"'}

@@ -30,7 +30,8 @@ def plan(path: str = "experiments/queue.yaml") -> list[dict]:
             jobs.append({"config": exp["config"], "label": label, "seed": int(seed),
                          "set": " ".join(exp.get("set", [])), "extras": ",".join(["hotel", *exp.get("extras", [])]),
                          "scale": " ".join(str(n) for n in exp.get("scale", [])),
-                         "scale_set": " ".join(exp.get("scale_set", []))})
+                         "scale_set": " ".join(exp.get("scale_set", [])),
+                         "post": exp.get("post", "")})
     if len(jobs) > 256:
         sys.exit(f"{len(jobs)} jobs: GitHub allows at most 256 per matrix; split the queue")
     return jobs

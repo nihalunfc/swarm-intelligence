@@ -47,7 +47,11 @@ def _episodes(task: dict) -> dict:
     app = wrap(wildfire, cfg["residual"])
     ecfg = wildfire.scaled_env_cfg(eval_env_cfg(cfg), task["n"])
     sapp = scenario_app(app, {"noise": task["noise"]}) if task["noise"] > 0 else app
-    if task["policy"] == "rule":
+    if task["policy"] == "obsrule":
+        # Formal study (H5): the nearest-fire rule computed from each drone's own (noisy) inputs,
+        # so sensor noise reaches it exactly as it reaches the swarm.
+        policy = app.BASELINES["nearest-fire rule (from observations)"]
+    elif task["policy"] == "rule":
         # The rule through the residual env, so it uses the same tie-break random stream as a swarm
         # that follows it: a swarm that never overrides then scores exactly the rule's numbers.
         # It reads the true state, so sensor noise does not reach it.
@@ -93,6 +97,8 @@ def main():
     ap.add_argument("--val-sizes", type=int, nargs="*", default=[],
                     help="also tune the gate on validation fires at these swarm sizes (worst size counts)")
     ap.add_argument("--out", default="results/scale-wildfire-hybrid")
+    ap.add_argument("--obs-rule", action="store_true",
+                    help="also run the nearest-fire rule from observations under every noise level (fair sensors)")
     args = ap.parse_args()
 
     from swarm.residual import tune_gate
@@ -110,6 +116,10 @@ def main():
     for n in args.sizes:
         tasks.append(dict(policy="rule", gate="-", family="nearest-fire rule", run=first, n=n, noise=0.0,
                           episodes=args.episodes, seed=args.seed))
+        if args.obs_rule:
+            for noise in args.noise:
+                tasks.append(dict(policy="obsrule", gate="-", family="nearest-fire rule (from observations)", run=first,
+                                  n=n, noise=noise, episodes=args.episodes, seed=args.seed))
         for noise in args.noise:
             for k, (label, root) in enumerate(families):
                 for run in _runs(root):
@@ -120,17 +130,22 @@ def main():
         done = list(pool.map(_episodes, tasks))
 
     rule = {d["n"]: d["values"] for d in done if d["policy"] == "rule"}
+    import yaml
+
+    tenv = yaml.safe_load((first / "config.yaml").read_text())["env"]
+    trained = f"{tenv.get('n_drones', 6)} drones on a {tenv.get('grid_size', 16)}x{tenv.get('grid_size', 16)} forest"
     lines = [
         "# Scale test: rule-led hybrid drone swarm",
         "",
-        f"Trained with 6 drones only (configs/wildfire-hybrid.yaml); every larger swarm is a zero-shot test on "
+        f"Trained with {trained} only; every other size is a zero-shot test on "
         f"a forest tiled with one launch pad per 16x16 tile. {args.episodes} test fires per size (seeds "
         f"{args.seed}+, never used in training or validation), the same fires for every policy. "
         "Mean [95% bootstrap interval over training seeds and fires]. Sensor noise is Gaussian noise on the "
-        "drones' inputs; the rule reads the true state, so its row does not change with noise.",
+        "drones' inputs; the nearest-fire rule reads the true state, so its row does not change with noise "
+        "(the rule \"from observations\" reads the drones' noisy inputs).",
         "",
         "Gate: each drone follows the rule unless its best override beats \"follow rule\" by a margin chosen "
-        "on 20 validation fires with 6 drones" + (f" and with {', '.join(map(str, args.val_sizes))} drones (the worst size counts)" if args.val_sizes else "") + " (an infinite margin is the rule itself). "
+        f"on 20 validation fires with {tenv.get('n_drones', 6)} drones" + (f" and with {', '.join(map(str, args.val_sizes))} drones (the worst size counts)" if args.val_sizes else "") + " (an infinite margin is the rule itself). "
         "\"gate off\" is the same network acting greedily.",
         "",
         "Chosen margins: " + "; ".join(f"{lab}: " + ", ".join(str(gates[str(r)]["margin"]) for r in _runs(root))
@@ -145,11 +160,16 @@ def main():
                   "| :-- | " + " | ".join("--:" for _ in args.sizes) + " |"]
         labels = [("nearest-fire rule", "-")] + [(families[0][0], "on"), (families[0][0], "off")] + \
             [(lab, "on") for lab, _ in families[1:]]
+        if args.obs_rule:
+            labels.insert(1, ("nearest-fire rule (from observations)", "-"))
         for fam, gate in labels:
             cells, diffs = [], []
             for n in args.sizes:
                 if fam == "nearest-fire rule":
                     seeds = [rule[n]]
+                elif fam == "nearest-fire rule (from observations)":
+                    seeds = [d["values"] for d in done if d["policy"] == "obsrule" and d["n"] == n
+                             and d["noise"] == noise]
                 else:
                     seeds = [d["values"] for d in done if d["family"] == fam and d["gate"] == gate
                              and d["n"] == n and d["noise"] == noise]

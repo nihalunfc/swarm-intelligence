@@ -1,0 +1,45 @@
+# Formal study, H7 base: the first paper's 2020 setup (ERCOT COAST + NSRDB sample) with the forecast
+# flat level and the test quarter as 3 monthly episodes. Ablations override this config (experiments/queue.yaml).
+app: energy
+label: formal-2020
+seed: 0
+env:
+  data_path: null
+  val_start: "2020-09-01"
+  test_start: "2020-10-01"
+  target_mode: forecast
+  eval_segments: month
+  n_agents: 10
+  capacity_mwh: 400
+  max_rate_mw: 100
+  round_trip_efficiency: 0.90
+  episode_hours: 168
+  eval_episode_hours: null
+  rule_params:                 # tuned on validation (September): results/formal/tuning-formal-2020.md
+    threshold: {band: 2.0}
+    proportional: {gain: 0.5}
+    time_of_day: {start: 14, length: 4}
+    mpc: {forecast: naive}
+agent:
+  mixer: vdn
+  hidden: [128, 128]
+  lr: 0.0005
+  gamma: 0.97
+  tau: 0.01
+  agent_id: false
+train:
+  total_steps: 60000
+  n_step: 1
+  num_envs: 8
+  batch_size: 256
+  buffer_size: 100000
+  learning_starts: 2000
+  gradient_steps: 1
+  eps_start: 1.0
+  eps_end: 0.02
+  eps_fraction: 0.5
+  log_every: 10000
+  eval_every: 10000
+eval:
+  episodes: 3
+  val_episodes: 1

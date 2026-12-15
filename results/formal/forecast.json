@@ -1,0 +1,17 @@
+[
+  {
+    "case": "ERCOT 2020 (Oct-Dec)",
+    "day_mean_mape_pct": 3.648883655848879,
+    "hourly_mape_pct": 5.01328451003523
+  },
+  {
+    "case": "ERCOT COAST 2023-2024",
+    "day_mean_mape_pct": 4.064551554918514,
+    "hourly_mape_pct": 5.048341452480861
+  },
+  {
+    "case": "Ontario 2024-2025",
+    "day_mean_mape_pct": 2.992605719636577,
+    "hourly_mape_pct": 3.935871929588449
+  }
+]

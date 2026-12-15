@@ -127,3 +127,20 @@ def fmt_ci(mean: float, lo: float, hi: float, digits: int = 1) -> str:
 
 def fmt_p(p: float) -> str:
     return "<0.001" if p < 0.001 else f"{p:.3f}"
+
+
+def holm(pvalues: list[float]) -> list[float]:
+    """Holm-Bonferroni adjusted p-values (step-down; monotone; capped at 1).
+
+    Within a family of m tests, the k-th smallest p-value is multiplied by (m - k + 1), and each
+    adjusted value is at least the one before it. Rejecting where the adjusted p < alpha controls the
+    family-wise error rate at alpha.
+    """
+    p = np.asarray(pvalues, dtype=float)
+    order = np.argsort(p)
+    adj = np.empty_like(p)
+    running = 0.0
+    for rank, i in enumerate(order):
+        running = max(running, (len(p) - rank) * p[i])
+        adj[i] = min(1.0, running)
+    return adj.tolist()

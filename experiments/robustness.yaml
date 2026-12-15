@@ -25,3 +25,15 @@ hotel-housekeeping:
   - {name: sensor noise 0.1, noise: 0.1}
   - {name: busier day (45% check-outs), set: [departure_rate=0.45]}
   - {name: more early check-ins (30%), set: [early_share=0.3]}
+# Formal study, sensitivity of the trained grid swarms to fleet size and battery duration (no retraining).
+# Rules keep their validation-tuned settings; every scenario uses the same test months.
+energy-sensitivity-ercot:
+  - {name: as trained (1 GW / 4 h)}
+  - {name: half fleet (0.5 GW / 4 h), set: [max_rate_mw=50, capacity_mwh=200]}
+  - {name: double fleet (2 GW / 4 h), set: [max_rate_mw=200, capacity_mwh=800]}
+  - {name: 2-hour batteries (1 GW / 2 h), set: [capacity_mwh=200]}
+energy-sensitivity-ontario:
+  - {name: as trained (1.2 GW / 4 h)}
+  - {name: half fleet (0.6 GW / 4 h), set: [max_rate_mw=50.71, capacity_mwh=202.83]}
+  - {name: double fleet (2.4 GW / 4 h), set: [max_rate_mw=202.84, capacity_mwh=811.34]}
+  - {name: 2-hour batteries (1.2 GW / 2 h), set: [capacity_mwh=202.83]}
