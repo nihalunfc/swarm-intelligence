@@ -599,7 +599,8 @@ def write_tex(res: dict, cells: dict) -> None:
                "nearest-fire rule computed from the same noisy observations (6 drones, 50 test fires, same noise draws). "
                "Forest saved (\\%), mean [95\\% CI]; difference in points. Unadjusted $p$.", "tab:sensor-fair",
                "p{6.2cm}rrrrr", "Comparison & Seeds & Swarm & Rule & Difference & $p$", rows)
-    for key, title in (("hybrid", "6-drone-trained hybrid"), ("large", "large-forest-trained hybrid")):
+    for key, title in (("hybrid", "6-drone-trained hybrid"), ("large", "large-forest-trained hybrid"),
+                       ("hybrid25", "6-drone-trained hybrid, retrained for H10")):
         c = cells.get(key)
         if not c:
             continue
@@ -615,9 +616,40 @@ def write_tex(res: dict, cells: dict) -> None:
                 rows.append(f"{label} & {noise:g} & " + " & ".join(f"{np.mean(v):.1f}" if v is not None else "--"
                                                                   for v in r))
         _table(f"formal-scale-{key}", f"Forest saved (\\%) by swarm size and sensor noise $\\sigma$, {title} "
-               "(5 seeds, 10 unseen fires per size; means).", f"tab:formal-scale-{key}", "llrrrr" if len(sizes) == 4
+               f"(5 seeds, {max(v.shape[1] for v in c.values())} unseen fires per size; means).", f"tab:formal-scale-{key}", "llrrrr" if len(sizes) == 4
                else "ll" + "r" * len(sizes), "Policy & $\\sigma$ & " + " & ".join(f"{n:,}".replace(",", "{,}")
                                                                             for n in sizes), rows)
+
+    h8 = res.get("h8_grids")
+    if h8:
+        rows = []
+        for gn, v in h8.items():
+            g, o = v["grid"], v["other"]
+            region = "ERCOT" if gn == "ercot" else "Ontario"
+            ow = 50 if v["weight"] == 10 else 10
+            for nm, ms in ((f"Peak-aware swarm, $w={v['weight']}$ (chosen)", g["policies"][SWARM]),
+                           (f"Peak-aware swarm, $w={ow}$", o["policies"][SWARM]),
+                           ("Time-of-day rule (best rule)", g["policies"]["time-of-day rule"])):
+                rows.append(f"{region} & {nm} & " + " & ".join(_t(*ms[m]) for m in
+                                                               ("std_reduction_pct", "daily_peak_cut_mw",
+                                                                "peak_reduction_mw", "top50_cut_mw")))
+        tests = "; ".join(f"{'ERCOT' if t['grid'] == 'ercot' else 'Ontario'} "
+                          f"{'spread' if 'std' in t['test'] else 'daily peak'} {t['diff']:+.2f} "
+                          f"[{t['diff_lo']:+.2f}, {t['diff_hi']:+.2f}], Holm $p$={_tp(t['p_holm'])}"
+                          for t in res["families"]["F5"])
+        _table("formal-peak", "H8: peak-aware swarms (team reward plus $w\\times$ daily peak cut, checkpoints and "
+               "$w$ chosen on the validation score used to tune the rules), 5 seeds, 24 monthly test episodes. "
+               f"Mean [95\\% CI]. Chosen swarm minus rule: {tests}.", "tab:formal-peak", "llrrrr",
+               "Grid & Policy & Spread cut & Daily peak cut & Monthly peak cut & Top-50 h cut", rows)
+    f6 = res["families"].get("F6")
+    if f6:
+        rows = [f"{t['test']} & {t['seeds']} & {_t(*t['swarm'])} & {_t(*t['rule'])} & "
+                f"{t['diff']:+.1f} [{t['diff_lo']:+.1f}, {t['diff_hi']:+.1f}] & {_tp(t['p_value'])} & "
+                + (_tp(t["p_holm"]) if "p_holm" in t else "--") for t in res.get("h9_normal", []) + f6]
+        _table("formal-h9", "H9: learned swarms without rule input, fresh training seeds 10--14, against the rule "
+               "computed from the same noisy observations (6 drones, 50 test fires). Forest saved (\\%). Holm within "
+               "family F6 (noise rows only).", "tab:formal-h9", "p{5.6cm}rrrrrr",
+               "Comparison & Seeds & Swarm & Rule & Difference & $p$ & $p$ (Holm)", rows)
 
 
 if __name__ == "__main__":

@@ -389,7 +389,8 @@ def scale_data() -> str:
     return "\n".join(lines) + "\n"
 
 
-FORMAL_TABLES = ["formal-hypotheses", "formal-ercot", "formal-ontario", "formal-ablations", "formal-wildfire", "formal-sensor-fair",
+FORMAL_TABLES = ["formal-hypotheses", "formal-ercot", "formal-ontario", "formal-ablations", "formal-wildfire", "formal-sensor-fair", "formal-peak", "formal-h9",
+                 "formal-scale-hybrid25",
                  "formal-scale-hybrid", "formal-scale-large", "formal-tuning", "formal-sensitivity", "formal-compute",
                  "formal-datasets"]
 

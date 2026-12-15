@@ -220,3 +220,7 @@ size (sizes 6, 24, 100, 1,000; noise 0, 0.1, 0.3; gate validated at 100 drones),
 large-forest hybrid keeps 10 fires (its training costs ~150 job-minutes per seed).
 
 **Compute estimate:** about 600 job-minutes (H8 ~120, H9 ~230, H10 ~250).
+
+Addendum 1 results (wave 4, run 49614842346, 590 job-minutes): H8 fail (w=10 chosen on both grids; ERCOT
+daily peak -38 MW, Holm p=0.11; Ontario -68 MW, Holm p=0.010), H9 pass (MAPPO at noise 0.3 replicates,
++24.3 points), H10 pass (gate off - rule at 1,000 drones -13.9 points). No deviations from Addendum 1.
